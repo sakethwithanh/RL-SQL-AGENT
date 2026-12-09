@@ -45,7 +45,7 @@ Then evaluate it honestly against the base model and an API model, export it, an
 > Before writing training code, **check the current Unsloth and TRL docs** (GRPO guide + notebooks) and pin versions that work together on Kaggle T4. APIs change often. Do not rely on memory.
 
 ### Base model
-Pick a **Qwen or Llama family instruct model in the 1.5–4B range** that Unsloth supports for GRPO. Verify the exact Hugging Face model ID before use. Start with the **smallest viable model**, scale up only if time allows. Record the choice and reason in `docs/decisions.md`.
+Pick a **Qwen or Llama family instruct model in the 1.5–4B range** that Unsloth supports for GRPO. Verify the exact Hugging Face model ID before use. Start with the **smallest viable model**, scale up only if time allows. Record the choice and reason in `Knowledge/decisions.md`.
 
 ---
 
@@ -68,14 +68,15 @@ Each processed example (JSONL):
 ```
 RL-SQL/
 ├── README.md
-├── PLAN.md                   # this file
-├── TASKS.md                  # stage/task tracker
+├── Knowledge/                # all planning + learning docs (no code)
+│   ├── PLAN.md               # this file
+│   ├── TASKS.md              # stage/task tracker
+│   ├── concepts/             # plain-English notes on each concept learned
+│   ├── decisions.md          # model choice, hyperparams, why
+│   └── results.md            # every eval run, dated
 ├── pyproject.toml
 ├── .env.example              # HF_TOKEN=...
 ├── .gitignore                # .env, data/raw, checkpoints, *.gguf
-├── docs/
-│   ├── decisions.md
-│   └── results.md
 ├── data/
 ├── src/sqlagent/
 │   ├── __init__.py
@@ -145,7 +146,7 @@ All rewards are **pure functions** in `rewards.py`, unit-tested with good, bad a
 
 0. **Setup** (local): skeleton, pytest runs, package imports.
 1. **Data, DB executor, rewards** (local): all tests pass; gold SQL scores 1.0 on ≥ 99% of eval_300.
-2. **Baseline eval** (Kaggle): exec accuracy, % valid format, % executable, latency → `docs/results.md`. *Post #1.*
+2. **Baseline eval** (Kaggle): exec accuracy, % valid format, % executable, latency → `Knowledge/results.md`. *Post #1.*
 3. **SFT warm-up** (Kaggle): QLoRA SFT, checkpoint to HF Hub. Format validity ≥ 95%. *Post #2.*
 4. **GRPO single-turn** (Kaggle): beat SFT-only on eval_300, or write a clear analysis why not. *Posts #3, #4.*
 5. **Multi-turn GRPO** (stretch).
@@ -157,7 +158,7 @@ All rewards are **pure functions** in `rewards.py`, unit-tested with good, bad a
 
 ## 9. Experiment tracking
 
-- Run ID `YYYYMMDD-phase-shortname`, entry in `docs/results.md`: model, data size, hyperparams, steps, wall time, metrics, notes.
+- Run ID `YYYYMMDD-phase-shortname`, entry in `Knowledge/results.md`: model, data size, hyperparams, steps, wall time, metrics, notes.
 - Save each run's config (YAML/JSON) next to its checkpoint on HF Hub.
 - Fix seeds; note non-determinism.
 
