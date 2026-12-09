@@ -37,3 +37,8 @@ _Filled in Tasks 5.2 / 6.1 after the official Unsloth notebooks run on Kaggle._
 | trl | – | – |
 | transformers | – | – |
 | torch | – | – |
+
+### 2026-12-09 · Accounts + token
+- GitHub repo: https://github.com/sakethwithanh/RL-SQL-AGENT (public).
+- HF user: `sakethwithanH`. Token `rl-sql` is **fine-grained, Write preset, scoped to the personal account only** (least privilege; no org access).
+- Kaggle: phone-verified (GPU + internet enabled).

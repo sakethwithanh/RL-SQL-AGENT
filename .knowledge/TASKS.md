@@ -18,8 +18,8 @@ Goal: an empty but working project you can test and push.
   Done when: `uv run pytest` passes.
 - [x] **0.4 Docs skeleton** · `.knowledge/decisions.md`, `.knowledge/results.md`, `.knowledge/concepts/`, `posts/`, `.env.example`.
   Done when: files exist with headings/templates.
-- [ ] **0.5 Accounts** 📝 · GitHub repo (public), Kaggle (phone-verified for GPU), HF write token in `.env` + Kaggle Secret.
-  Done when: first push to GitHub works, and `HF_TOKEN` is saved in both places (never committed).
+- [x] **0.5 Accounts** 📝 · GitHub repo (public), Kaggle (phone-verified for GPU), HF write token in `.env` + Kaggle Secret.
+  Done when: first push to GitHub works, and `HF_TOKEN` is saved in `.env` (verified via HF whoami). Kaggle Secret is added in Task 4.1.
 
 ## Stage 1: Data 💻
 Goal: Spider downloaded, understood, and converted to clean JSONL.
