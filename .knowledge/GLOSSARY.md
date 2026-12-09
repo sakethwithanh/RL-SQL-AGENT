@@ -1,0 +1,64 @@
+# Glossary
+
+Every acronym and term used in this project. Full form → plain meaning → where it shows up.
+Updated whenever a new term appears.
+
+## Training methods
+
+| Short | Full form | Plain meaning (10th-grade) | Where |
+|---|---|---|---|
+| **ML** | Machine Learning | Computers learning patterns from examples instead of being hand-programmed | everywhere |
+| **LLM** | Large Language Model | A big text-predicting model (like the one we fine-tune) | everywhere |
+| **SFT** | Supervised Fine-Tuning | Studying from a **solved guide**: the model copies correct question → answer examples | Stage 5 |
+| **RL** | Reinforcement Learning | Learning by **practice + marks**: try, get scored, do more of what scored well | Stage 6 |
+| **RLVR** | Reinforcement Learning with Verifiable Rewards | RL where marks come from an **automatic checker** (run the SQL, compare result), no human grader | Stage 6 |
+| **GRPO** | Group Relative Policy Optimization | The model writes **8 answers** to one question; answers scoring **above the group average** are made more likely, below-average ones less likely | Stage 6 |
+| **PPO** | Proximal Policy Optimization | Older RL method; needs an extra "critic" model, so more memory. GRPO avoids that | background |
+| **Policy** | – | The model's habits: how likely it is to write each answer | GRPO |
+| **Reward** | – | The marks given to one answer | Stage 3 |
+| **Advantage** | – | Reward minus group average: "how much better than your usual" | GRPO |
+| **Reward hacking** | – | Model scores marks by exploiting a loophole in the checker, not by being right | Stage 3, 6 |
+
+## Model size and efficiency
+
+| Short | Full form | Plain meaning | Where |
+|---|---|---|---|
+| **B** (e.g. 1.5B) | Billion parameters | Size of the model's "brain" (number of adjustable numbers) | model choice |
+| **LoRA** | Low-Rank Adaptation | Train a **small add-on** (adapter) instead of the whole model: like sticky notes in a textbook instead of rewriting it | Stage 5–6 |
+| **QLoRA** | Quantized Low-Rank Adaptation | LoRA on a model loaded in compressed 4-bit form, to fit on a small GPU | Stage 5–6 |
+| **Quantization** | – | Storing numbers with fewer bits (e.g. 4-bit), smaller and faster, slightly less precise | Stage 5–7 |
+| **GGUF** | GPT-Generated Unified Format | File format for running compressed models fast on a normal CPU | Stage 7–8 |
+| **fp16 / bf16** | 16-bit floating point / brain floating point 16 | Two ways to store numbers in 16 bits. T4 GPU supports fp16, not bf16 | Kaggle |
+| **OOM** | Out Of Memory | GPU ran out of memory; the run crashes | Kaggle |
+
+## Data and evaluation
+
+| Term | Meaning | Where |
+|---|---|---|
+| **Train set** | Textbook exercises with solutions: the model learns from these | Spider train (8,659) |
+| **Dev set** | Pre-board exam: unseen questions to measure progress | Spider dev → `eval_300` |
+| **Test set** | Sealed board exam: final honest check | Spider test (untouched) |
+| **Overfitting** | Mugging up answers instead of learning the method: great train marks, poor dev marks | everywhere |
+| **Gold SQL** | The answer-key SQL from the dataset | Spider `query` field |
+| **Label noise** | Mistakes in the answer key | Spider has some |
+| **Execution accuracy** | % of questions where the model's SQL returns the **same result** as the gold SQL | main metric |
+| **Schema** | The structure of a database: tables, columns, types | prompts |
+
+## Tools and infrastructure
+
+| Short | Full form | Plain meaning | Where |
+|---|---|---|---|
+| **SQL** | Structured Query Language | Language for asking databases questions | everywhere |
+| **SQLite** | – | A whole database stored in a single file; Spider ships these | Stage 1–2 |
+| **JSON / JSONL** | JavaScript Object Notation / JSON Lines | Text format for structured data / one JSON object per line | data files |
+| **GPU** | Graphics Processing Unit | Chip that does the heavy maths for training | Kaggle T4 |
+| **CPU** | Central Processing Unit | Normal computer processor; runs the demo | HF Space |
+| **T4** | NVIDIA Tesla T4 | The free 16 GB GPU on Kaggle | Kaggle |
+| **HF** | Hugging Face | Website hosting models, datasets and demos | Hub, Spaces |
+| **TRL** | Transformer Reinforcement Learning | Hugging Face library with SFT and GRPO trainers | Stage 5–6 |
+| **API** | Application Programming Interface | A way for programs to talk to a service | HF, optional API model |
+| **UI** | User Interface | The screen the user interacts with | Gradio demo |
+| **CI/CD** | Continuous Integration / Continuous Deployment | Auto-testing/deploying code (not used yet) | – |
+| **SHA-256** | Secure Hash Algorithm, 256-bit | A file's fingerprint; one changed byte changes it completely | download check |
+| **uv** | – (name, not an acronym) | Fast Python package/environment manager | setup |
+| **TDD** | Test-Driven Development | Write the test first, watch it fail, then write code until it passes | Stage 2–3 |
