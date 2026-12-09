@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-09 (after Task 1.1)._
+_Last updated: 2026-12-10 (after Task 1.2)._
 
 ---
 
@@ -83,4 +83,13 @@ python -m sqlagent.download --dest <path>          # Kaggle / elsewhere
 ```
 **Check:** `data/raw/spider_data/` contains `train_spider.json` (7000), `train_others.json` (1659), `dev.json` (1034), `tables.json`, `database/` (166 DB folders, ~840 MB). `git status` does not show `data/`.
 
-_Next: 1.2 explore the data._
+### 1.2 Explore the data (learning task, nothing to build)
+Open a DB read-only and look around:
+```bash
+sqlite3 "file:data/raw/spider_data/database/concert_singer/concert_singer.sqlite?mode=ro"
+.tables
+SELECT * FROM singer LIMIT 5;
+```
+See `concepts/04-sql-basics.md` for the exercise.
+
+_Next: 1.3 schema → prompt text._
