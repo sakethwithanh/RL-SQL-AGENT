@@ -74,3 +74,20 @@ Updated whenever a new term appears.
 | **JOIN** | Matching rows from two tables using the link | concert + stadium |
 | **Prompt** | The full text given to the model as its "question paper" | schema + question |
 | **Token** | A word-piece the model reads; roughly 4 characters of English. Prompt length is measured in tokens | `schema_text` ≈ 156 tokens median |
+
+## RL (Reinforcement Learning) training terms
+
+| Short | Full form | Plain meaning (10th-grade) |
+|---|---|---|
+| **G** / `num_generations` | Group size | How many answers GRPO (Group Relative Policy Optimization) writes per question (we plan 8) |
+| **Temperature** | – | Randomness when picking tokens; needs to be > 0 so the 8 answers differ |
+| **Advantage** | – | (reward − group mean) / group std: "how much better than your usual" |
+| **std** | Standard deviation | How spread out a set of scores is |
+| **Critic / value model** | – | PPO (Proximal Policy Optimization)'s extra network that *predicts* the expected score; GRPO replaces it with the measured group average |
+| **Clipping (ε, epsilon)** | – | Speed limit: each token's probability can change by at most ~20% per update |
+| **KL** | Kullback–Leibler divergence | How different two probability habits are; the KL penalty is a rubber band pulling the model back toward the reference model |
+| **β (beta)** | – | Strength of the KL rubber band (0 = off) |
+| **Reference model** | – | Frozen copy of the starting (SFT (Supervised Fine-Tuning)) model, used to measure drift |
+| **RLHF** | Reinforcement Learning from Human Feedback | RL where rewards come from human preferences (via a reward model), e.g. early ChatGPT |
+| **Difficulty filter** | – | Keep only training questions the model gets right 1–3 out of 4 times, where learning happens |
+| **Gradient** | – | The direction and size of each nudge to the model's numbers |
