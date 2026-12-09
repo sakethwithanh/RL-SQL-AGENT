@@ -12,7 +12,7 @@ Goal: an empty but working project you can test and push.
 
 - [x] **0.1 Repo init** · `git init`, `.gitignore`, README stub.
   Done when: `git status` is clean after the first commit.
-- [ ] **0.2 Python project** · `pyproject.toml` (uv, Python 3.11), `src/sqlagent/__init__.py`, `tests/`.
+- [x] **0.2 Python project** · `pyproject.toml` (uv, Python 3.11), `src/sqlagent/__init__.py`, `tests/`.
   Done when: `uv run python -c "import sqlagent"` works.
 - [ ] **0.3 Test runner** · pytest configured, one trivial test.
   Done when: `uv run pytest` passes.
