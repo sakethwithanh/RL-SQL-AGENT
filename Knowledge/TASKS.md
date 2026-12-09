@@ -14,7 +14,7 @@ Goal: an empty but working project you can test and push.
   Done when: `git status` is clean after the first commit.
 - [x] **0.2 Python project** · `pyproject.toml` (uv, Python 3.11), `src/sqlagent/__init__.py`, `tests/`.
   Done when: `uv run python -c "import sqlagent"` works.
-- [ ] **0.3 Test runner** · pytest configured, one trivial test.
+- [x] **0.3 Test runner** · pytest configured, one trivial test.
   Done when: `uv run pytest` passes.
 - [ ] **0.4 Docs skeleton** · `Knowledge/decisions.md`, `Knowledge/results.md`, `Knowledge/concepts/`, `posts/`, `.env.example`.
   Done when: files exist with headings/templates.
