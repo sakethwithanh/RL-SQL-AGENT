@@ -1,0 +1,127 @@
+# Task Tracker
+
+Work **one task at a time**. Each task is small (roughly 30–90 min) and has a clear "done when".
+Tick `[x]` when done. Stages map to the phases in `PLAN.md`.
+
+Legend: 💻 laptop (no GPU) · ☁️ Kaggle GPU · 🤗 Hugging Face · 📝 writing/learning
+
+---
+
+## Stage 0: Setup 💻
+Goal: an empty but working project you can test and push.
+
+- [x] **0.1 Repo init** · `git init`, `.gitignore`, README stub.
+  Done when: `git status` is clean after the first commit.
+- [ ] **0.2 Python project** · `pyproject.toml` (uv, Python 3.11), `src/sqlagent/__init__.py`, `tests/`.
+  Done when: `uv run python -c "import sqlagent"` works.
+- [ ] **0.3 Test runner** · pytest configured, one trivial test.
+  Done when: `uv run pytest` passes.
+- [ ] **0.4 Docs skeleton** · `docs/decisions.md`, `docs/results.md`, `posts/`, `.env.example`.
+  Done when: files exist with headings/templates.
+- [ ] **0.5 Accounts** 📝 · GitHub repo (public), Kaggle (phone-verified for GPU), HF write token in `.env` + Kaggle Secret.
+  Done when: first push to GitHub works, and `HF_TOKEN` is saved in both places (never committed).
+
+## Stage 1: Data 💻
+Goal: Spider downloaded, understood, and converted to clean JSONL.
+
+- [ ] **1.1 Download Spider** · into `data/raw/` (git-ignored). Record licence + citation in README.
+  Done when: train/dev JSON files and the `database/` folder exist locally.
+- [ ] **1.2 Explore the data** 📝 · Look at 10 examples, open 2 databases, run 3 gold queries by hand.
+  Done when: you can explain what `db_id`, `question` and `query` mean.
+- [ ] **1.3 Schema to text** · `schema.py` turns a SQLite DB into compact prompt text, with tests.
+  Done when: tests pass and the output for one DB looks readable.
+- [ ] **1.4 Build JSONL** · `data_prep.py` writes `data/train.jsonl` and `data/dev.jsonl`.
+  Done when: row counts match Spider and each row has all 5 fields.
+- [ ] **1.5 Eval subset** · seeded random 300 dev examples saved to `data/eval_300.jsonl`.
+  Done when: running twice gives an identical file.
+
+## Stage 2: Safe SQL executor 💻
+Goal: a sandbox where model-written SQL can't hurt anything or hang.
+
+- [ ] **2.1 Write tests first** · `tests/test_db.py`: read-only, SELECT/WITH only, multi-statement rejected, timeout, row cap.
+  Done when: tests exist and fail (nothing is implemented yet).
+- [ ] **2.2 Implement `db.py`** · read-only URI, statement check, progress-handler timeout, row cap.
+  Done when: all of 2.1 passes.
+- [ ] **2.3 Gold sanity check** · run every dev gold SQL through the executor.
+  Done when: the failure count is reported, with reasons.
+
+## Stage 3: Parsing + rewards 💻 (the heart of the project)
+Goal: a scoring system that is correct and hard to cheat.
+
+- [ ] **3.1 Tools + prompts** · `tools.py` (4 tool schemas), `prompts.py` (system prompt).
+  Done when: the prompt for one example prints and reads well.
+- [ ] **3.2 Parsing** · `parsing.py` extracts a JSON tool call from model text, tests first.
+  Done when: tests pass for valid, broken, extra-text and multiple-call cases.
+- [ ] **3.3 Result comparison** · multiset compare, order-aware if gold has `ORDER BY`, float/NULL normalising, tests first.
+  Done when: tests pass.
+- [ ] **3.4 Reward functions** · format / executes / match (+ efficiency stub), with anti-hacking tests.
+  Done when: every checklist item in PLAN §7 has a passing test.
+- [ ] **3.5 Validate on gold** · gold SQL scored against itself on eval_300.
+  Done when: ≥ 99% score 1.0, and the failures are explained.
+
+## Stage 4: Kaggle + baseline ☁️
+Goal: prove the Kaggle pipeline works and measure the untrained model.
+
+- [ ] **4.1 Hello Kaggle** · notebook: GPU on, clone repo, `pip install -e .`, read HF secret, `nvidia-smi`.
+  Done when: all cells run green.
+- [ ] **4.2 Choose base model** 📝 · check the Unsloth GRPO-supported list; record the choice in `docs/decisions.md`.
+  Done when: the exact HF model ID is recorded with a reason.
+- [ ] **4.3 `eval.py`** · single-turn eval loop; smoke test on laptop CPU with 3 examples.
+  Done when: it prints accuracy / format% / exec% / latency for 3 examples.
+- [ ] **4.4 Baseline run** · `01_baseline_eval.ipynb` on eval_300.
+  Done when: numbers are in `docs/results.md`.
+- [ ] **4.5 Post #1** 📝 · `posts/phase-2.md`.
+
+## Stage 5: SFT warm-up ☁️
+Goal: model reliably outputs the correct tool-call format.
+
+- [ ] **5.1 SFT data** · `sft_data.py` builds about 2k chat examples; inspect 5 by eye.
+  Done when: the JSONL exists and the examples look right.
+- [ ] **5.2 Run the official Unsloth SFT notebook unchanged** 📝 · learn the environment and pin versions.
+  Done when: it finishes on Kaggle T4, and versions are noted in `decisions.md`.
+- [ ] **5.3 Short SFT run** · ~50 steps, checkpoint pushed to HF Hub (private).
+  Done when: the checkpoint is visible on HF and resume-from-Hub works.
+- [ ] **5.4 Full SFT run + eval** · on eval_300.
+  Done when: format validity ≥ 95%, and numbers are in `results.md`.
+- [ ] **5.5 Post #2** 📝
+
+## Stage 6: GRPO single-turn ☁️
+Goal: RL improves the model past SFT (or we explain honestly why not).
+
+- [ ] **6.1 Run the official Unsloth GRPO notebook unchanged** 📝 on a Kaggle T4.
+  Done when: it trains a few steps; versions are pinned.
+- [ ] **6.2 Reward adapters + rollout logger** · wrap rewards in the TRL signature; log 10 rollouts every N steps.
+  Done when: a CPU test calls the wrappers with fake completions.
+- [ ] **6.3 Difficulty filter** · sample the SFT model 4× per train question; keep those it gets right 1–3 times out of 4.
+  Done when: the filtered set is saved, with its size recorded.
+- [ ] **6.4 Tiny GRPO run** · ~20 steps.
+  Done when: seconds/step, peak memory and 10 read-through rollouts are recorded.
+- [ ] **6.5 Fix + tune** · patch any reward hacks seen; adjust LR, generations, length.
+  Done when: a second tiny run looks sane.
+- [ ] **6.6 Long GRPO run** · checkpoints to Hub every ~50 steps, resumable.
+  Done when: planned steps are complete.
+- [ ] **6.7 Eval + analysis** · SFT vs SFT+GRPO on eval_300.
+  Done when: results and a written analysis are in `results.md`.
+- [ ] **6.8 Posts #3, #4** 📝 · reward-hacking story and results table.
+
+## Stage 7: Export ☁️🤗
+- [ ] **7.1 Merge + GGUF** · merge LoRA, export Q4 GGUF, push a public HF repo.
+- [ ] **7.2 CPU test** 💻 · llama-cpp-python loads the GGUF and answers 1 question.
+- [ ] **7.3 Model card** · task, data, recipe, eval table, limitations, licence.
+
+## Stage 8: Demo 💻🤗
+- [ ] **8.1 LangGraph agent** · `app/agent.py` loop with the local GGUF.
+  Done when: it answers 3 questions end-to-end locally.
+- [ ] **8.2 Gradio UI** · DB picker, question box, step-by-step tool calls, final SQL + table.
+- [ ] **8.3 Deploy Space** · free CPU.
+  Done when: the public URL works and a reply takes < ~30 s.
+- [ ] **8.4 Post #5** 📝
+
+## Stage 9: Write-up 📝
+- [ ] **9.1 README** · overview, Mermaid diagram, recipe, results, reproduce steps, links.
+  Done when: a stranger could reproduce the results.
+
+## Stretch (only if time + quota allow)
+- [ ] **S.1** Multi-turn env (`env.py`) + multi-turn GRPO
+- [ ] **S.2** Scale to a 3–4B model
+- [ ] **S.3** BIRD mini-dev as a second benchmark
