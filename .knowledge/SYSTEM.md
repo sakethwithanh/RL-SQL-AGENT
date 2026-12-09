@@ -3,7 +3,7 @@
 Living diagram of the whole system. **Updated after every task.**
 Status: ✅ built · 🚧 in progress · ⬜ planned
 
-_Last updated: 2026-12-09 (after Task 1.1)._
+_Last updated: 2026-12-10 (after Task 1.3)._
 
 ## 1. Whole system
 
@@ -14,7 +14,7 @@ flowchart LR
         RAW[("Spider raw<br/>8,659 train · 1,034 dev<br/>166 SQLite DBs")]:::done
         DL --> RAW
         PREP["data_prep.py"]:::planned
-        SCHEMA["schema.py<br/>DB → prompt text"]:::planned
+        SCHEMA["schema.py<br/>DB → prompt text"]:::done
         JSONL[("train.jsonl<br/>dev.jsonl<br/>eval_300.jsonl")]:::planned
         RAW --> PREP --> JSONL
         SCHEMA --> PREP
@@ -79,7 +79,7 @@ flowchart LR
 | Project skeleton | `pyproject.toml`, `src/sqlagent/` | ✅ | installable package, Python 3.11 via uv | `tests/test_smoke.py` |
 | Docs | `.knowledge/` | ✅ | plan, tasks, decisions, results, concepts, this map, recipe | – |
 | Spider download | `src/sqlagent/download.py` → `data/raw/spider_data/` | ✅ | download + SHA-256 verify + extract (idempotent) | manual check (Task 1.1) |
-| Schema text | `src/sqlagent/schema.py` | ⬜ 1.3 | DB → compact prompt text | `tests/test_schema.py` |
+| Schema text | `src/sqlagent/schema.py` | ✅ | DB → compact prompt text (tables, types, primary keys, foreign keys, optional sample rows); read-only | `tests/test_schema.py` (13 tests, incl. all 166 Spider DBs) |
 | Data prep | `src/sqlagent/data_prep.py` | ⬜ 1.4–1.5 | Spider → JSONL + eval_300 | – |
 | Safe executor | `src/sqlagent/db.py` | ⬜ 2.x | read-only, SELECT-only, timeout, row cap | `tests/test_db.py` |
 | Tools + prompts | `tools.py`, `prompts.py` | ⬜ 3.1 | tool schemas, system prompt | – |
@@ -93,4 +93,21 @@ flowchart LR
 
 ## 4. Data flow (one example, end to end)
 
-_Filled in as Stages 1–3 are built: shows one real Spider question going through every component._
+_Filled in as Stages 1–3 are built: one real Spider question through every component._
+
+**Question:** "How many singers do we have?" · `db_id = concert_singer`
+
+**Step 1: `schema_text(db)`** ✅
+```
+Table stadium: Stadium_ID (int, primary key), Location (text), Name (text), Capacity (int), Highest (int), Lowest (int), Average (int)
+Table singer: Singer_ID (int, primary key), Name (text), Country (text), Song_Name (text), Song_release_year (text), Age (int), Is_male (bool)
+Table concert: concert_ID (int, primary key), concert_Name (text), Theme (text), Stadium_ID (text), Year (text)
+Table singer_in_concert: concert_ID (int, primary key), Singer_ID (text, primary key)
+Foreign keys:
+- concert.Stadium_ID -> stadium.Stadium_ID
+- singer_in_concert.Singer_ID -> singer.Singer_ID
+- singer_in_concert.concert_ID -> concert.concert_ID
+```
+**Step 2: prompt → model → tool call** ⬜ (Stage 3)
+**Step 3: run SQL safely** ⬜ (Stage 2)
+**Step 4: reward** ⬜ (Stage 3)

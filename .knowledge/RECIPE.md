@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-10 (after Task 1.2)._
+_Last updated: 2026-12-10 (after Task 1.3)._
 
 ---
 
@@ -92,4 +92,19 @@ SELECT * FROM singer LIMIT 5;
 ```
 See `concepts/04-sql-basics.md` for the exercise.
 
-_Next: 1.3 schema → prompt text._
+### 1.3 Schema → prompt text
+`src/sqlagent/schema.py` → `schema_text(db_path, sample_rows=0) -> str` (stdlib only):
+- opens the DB **read-only** (`file:...?mode=ro` URI); raises `FileNotFoundError` if missing
+- lists user tables in creation order (skips `sqlite_*` internal tables)
+- one line per table: `Table <name>: col (type, primary key), ...` (types lowercased; untyped columns show no brackets)
+- `Foreign keys:` section, `- a.col -> b.col`; a foreign key naming only a table resolves to that table's primary key
+- `sample_rows > 0` adds `  e.g. (...)` rows; strings keep quotes, truncated at 40 chars
+- identifiers are double-quoted, so names with spaces work
+
+Tests first (`tests/test_schema.py`), using a tiny temp DB, plus real-Spider checks skipped if data is absent.
+```bash
+uv run pytest tests/test_schema.py -v
+```
+**Check:** 13 passed (incl. `test_every_spider_database_works` over all 166 DBs). Schema size: median ≈156 tokens, max ≈1,759 (`baseball_1`).
+
+_Next: 1.4 build JSONL._

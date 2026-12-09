@@ -62,3 +62,15 @@ Updated whenever a new term appears.
 | **SHA-256** | Secure Hash Algorithm, 256-bit | A file's fingerprint; one changed byte changes it completely | download check |
 | **uv** | – (name, not an acronym) | Fast Python package/environment manager | setup |
 | **TDD** | Test-Driven Development | Write the test first, watch it fail, then write code until it passes | Stage 2–3 |
+
+## Database terms
+
+| Term | Plain meaning (10th-grade) | Example |
+|---|---|---|
+| **Table** | One sheet of a spreadsheet: rows and columns | `singer` |
+| **Column** | One field every row has | `Age` |
+| **Primary key** | Each row's unique **roll number** | `singer.Singer_ID` |
+| **Foreign key** | A column that stores **another table's roll number**, i.e. a link between tables | `concert.Stadium_ID -> stadium.Stadium_ID` |
+| **JOIN** | Matching rows from two tables using the link | concert + stadium |
+| **Prompt** | The full text given to the model as its "question paper" | schema + question |
+| **Token** | A word-piece the model reads; roughly 4 characters of English. Prompt length is measured in tokens | `schema_text` ≈ 156 tokens median |

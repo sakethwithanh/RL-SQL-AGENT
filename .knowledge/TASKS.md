@@ -35,7 +35,7 @@ Goal: Spider downloaded, understood, and converted to clean JSONL.
   Done when: train/dev JSON files and the `database/` folder exist locally.
 - [x] **1.2 Explore the data** 📝 · Look at 10 examples, open 2 databases, run 3 gold queries by hand.
   Done when: you can explain what `db_id`, `question` and `query` mean.
-- [ ] **1.3 Schema to text** · `schema.py` turns a SQLite DB into compact prompt text, with tests.
+- [x] **1.3 Schema to text** · `schema.py` turns a SQLite DB into compact prompt text, with tests.
   Done when: tests pass and the output for one DB looks readable.
 - [ ] **1.4 Build JSONL** · `data_prep.py` writes `data/train.jsonl` and `data/dev.jsonl`.
   Done when: row counts match Spider and each row has all 5 fields.

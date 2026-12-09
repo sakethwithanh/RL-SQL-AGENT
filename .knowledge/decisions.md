@@ -49,3 +49,9 @@ _Filled in Tasks 5.2 / 6.1 after the official Unsloth notebooks run on Kaggle._
 - **Train and dev databases do not overlap (0 shared DBs)**, so dev measures generalisation to unseen schemas.
 - **Use:** train = train_spider + train_others. Eval = dev (eval_300 subset). **Test set kept untouched** as an optional final held-out check; never used for tuning.
 - **Licence:** CC BY-SA 4.0; citations in README.
+
+### 2026-12-10 · Schema prompt format
+- **Format:** one compact line per table (`Table t: col (type, primary key), ...`) + a `Foreign keys:` section. Read live from SQLite (`PRAGMA table_info` / `foreign_key_list`), not from `tables.json`, so the same code works for any DB (incl. the demo).
+- **Why not `CREATE TABLE` statements:** about 2× more tokens for the same information; compact lines are easier to scan. Can revisit if the baseline struggles.
+- **Sample rows:** supported (`sample_rows=N`), default off. They show value formats (e.g. `Year` stored as text `'2014'`) but cost tokens. **Decide in Task 3.1** (prompt design).
+- **Size:** median ≈156 tokens, max ≈1,759 (`baseball_1`), ~1,219 (`cre_Drama_Workshop_Groups`). Big schemas matter for GRPO (Group Relative Policy Optimization) memory on a T4. Consider a max prompt length / filtering in Stage 6.
