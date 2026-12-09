@@ -16,7 +16,7 @@ Goal: an empty but working project you can test and push.
   Done when: `uv run python -c "import sqlagent"` works.
 - [x] **0.3 Test runner** · pytest configured, one trivial test.
   Done when: `uv run pytest` passes.
-- [ ] **0.4 Docs skeleton** · `Knowledge/decisions.md`, `Knowledge/results.md`, `Knowledge/concepts/`, `posts/`, `.env.example`.
+- [x] **0.4 Docs skeleton** · `.knowledge/decisions.md`, `.knowledge/results.md`, `.knowledge/concepts/`, `posts/`, `.env.example`.
   Done when: files exist with headings/templates.
 - [ ] **0.5 Accounts** 📝 · GitHub repo (public), Kaggle (phone-verified for GPU), HF write token in `.env` + Kaggle Secret.
   Done when: first push to GitHub works, and `HF_TOKEN` is saved in both places (never committed).
@@ -64,12 +64,12 @@ Goal: prove the Kaggle pipeline works and measure the untrained model.
 
 - [ ] **4.1 Hello Kaggle** · notebook: GPU on, clone repo, `pip install -e .`, read HF secret, `nvidia-smi`.
   Done when: all cells run green.
-- [ ] **4.2 Choose base model** 📝 · check the Unsloth GRPO-supported list; record the choice in `Knowledge/decisions.md`.
+- [ ] **4.2 Choose base model** 📝 · check the Unsloth GRPO-supported list; record the choice in `.knowledge/decisions.md`.
   Done when: the exact HF model ID is recorded with a reason.
 - [ ] **4.3 `eval.py`** · single-turn eval loop; smoke test on laptop CPU with 3 examples.
   Done when: it prints accuracy / format% / exec% / latency for 3 examples.
 - [ ] **4.4 Baseline run** · `01_baseline_eval.ipynb` on eval_300.
-  Done when: numbers are in `Knowledge/results.md`.
+  Done when: numbers are in `.knowledge/results.md`.
 - [ ] **4.5 Post #1** 📝 · `posts/phase-2.md`.
 
 ## Stage 5: SFT warm-up ☁️

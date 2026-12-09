@@ -1,0 +1,39 @@
+# Decisions Log
+
+Every important choice, with the reason. Newest at the bottom.
+Format: **date · decision** · why · alternatives considered.
+
+---
+
+### 2026-12-09 · Use a single Kaggle T4 (16 GB), fp16
+- **Why:** Unsloth is built for single-GPU training; T4 does not support bf16.
+- **Alternatives:** both T4s via multi-GPU, which adds complexity for little gain with a ~1.5B model.
+
+### 2026-12-09 · Start with a ~1.5B model, scale to 3–4B only if time allows
+- **Why:** faster GRPO iteration on free GPUs, and faster CPU inference on the free HF Space.
+- **Exact model ID:** _TBD in Task 4.2 (must be on Unsloth's GRPO-supported list)._
+
+### 2026-12-09 · Single-turn GRPO first, multi-turn as a stretch goal
+- **Why:** single-turn is supported out of the box by TRL/Unsloth; multi-turn needs a custom rollout loop and more memory.
+
+### 2026-12-09 · Tooling: `uv`, Python 3.11, `src/` layout, pytest
+- **Why:** Python 3.11 matches Kaggle; `uv` is fast and reproducible (`uv.lock`); the `src/` layout makes tests use the installed package.
+
+### 2026-12-09 · All non-code docs live in `.knowledge/`
+- **Why:** one place for plan, tasks, concept notes, decisions and results.
+
+### 2026-12-09 · Code reaches Kaggle via a public GitHub repo
+- **Why:** notebooks `git clone` the repo, so there is no copy-paste and no out-of-sync code. Public, so no GitHub token is needed on Kaggle.
+
+---
+
+## Library versions (pinned)
+
+_Filled in Tasks 5.2 / 6.1 after the official Unsloth notebooks run on Kaggle._
+
+| Library | Version | Verified on |
+|---|---|---|
+| unsloth | – | – |
+| trl | – | – |
+| transformers | – | – |
+| torch | – | – |

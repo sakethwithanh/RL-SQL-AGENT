@@ -7,7 +7,7 @@ each SQL query the model writes is executed on a real database, and the reward i
 
 **Budget:** ₹0. Kaggle free GPUs for training, Hugging Face for hosting.
 
-> 🚧 Work in progress. See [`Knowledge/PLAN.md`](Knowledge/PLAN.md) for the full spec and [`Knowledge/TASKS.md`](Knowledge/TASKS.md) for progress.
+> 🚧 Work in progress. See [`.knowledge/PLAN.md`](.knowledge/PLAN.md) for the full spec and [`.knowledge/TASKS.md`](.knowledge/TASKS.md) for progress.
 
 ## Results
 
