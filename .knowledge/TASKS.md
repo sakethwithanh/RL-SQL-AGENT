@@ -31,7 +31,7 @@ Goal: an empty but working project you can test and push.
 ## Stage 1: Data 💻
 Goal: Spider downloaded, understood, and converted to clean JSONL.
 
-- [ ] **1.1 Download Spider** · into `data/raw/` (git-ignored). Record licence + citation in README.
+- [x] **1.1 Download Spider** · into `data/raw/` (git-ignored). Record licence + citation in README.
   Done when: train/dev JSON files and the `database/` folder exist locally.
 - [ ] **1.2 Explore the data** 📝 · Look at 10 examples, open 2 databases, run 3 gold queries by hand.
   Done when: you can explain what `db_id`, `question` and `query` mean.

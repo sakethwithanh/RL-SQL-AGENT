@@ -3,14 +3,16 @@
 Living diagram of the whole system. **Updated after every task.**
 Status: ✅ built · 🚧 in progress · ⬜ planned
 
-_Last updated: 2026-12-09 (after Stage 0)._
+_Last updated: 2026-12-09 (after Task 1.1)._
 
 ## 1. Whole system
 
 ```mermaid
 flowchart LR
     subgraph DATA["Stage 1 · Data 💻"]
-        RAW[("Spider raw<br/>questions + SQLite DBs")]:::planned
+        DL["download.py"]:::done
+        RAW[("Spider raw<br/>8,659 train · 1,034 dev<br/>166 SQLite DBs")]:::done
+        DL --> RAW
         PREP["data_prep.py"]:::planned
         SCHEMA["schema.py<br/>DB → prompt text"]:::planned
         JSONL[("train.jsonl<br/>dev.jsonl<br/>eval_300.jsonl")]:::planned
@@ -76,7 +78,7 @@ flowchart LR
 |---|---|---|---|---|
 | Project skeleton | `pyproject.toml`, `src/sqlagent/` | ✅ | installable package, Python 3.11 via uv | `tests/test_smoke.py` |
 | Docs | `.knowledge/` | ✅ | plan, tasks, decisions, results, concepts, this map, recipe | – |
-| Spider download | `data/raw/` | ⬜ 1.1 | raw questions + SQLite DBs | – |
+| Spider download | `src/sqlagent/download.py` → `data/raw/spider_data/` | ✅ | download + SHA-256 verify + extract (idempotent) | manual check (Task 1.1) |
 | Schema text | `src/sqlagent/schema.py` | ⬜ 1.3 | DB → compact prompt text | `tests/test_schema.py` |
 | Data prep | `src/sqlagent/data_prep.py` | ⬜ 1.4–1.5 | Spider → JSONL + eval_300 | – |
 | Safe executor | `src/sqlagent/db.py` | ⬜ 2.x | read-only, SELECT-only, timeout, row cap | `tests/test_db.py` |

@@ -27,4 +27,15 @@ _Coming soon. Base vs SFT vs SFT+GRPO on 300 Spider dev questions._
 
 ## Data & licence
 
-_To be filled in Task 1.1 (Spider dataset licence + citation)._
+This project uses the **Spider** dataset (Yu et al., EMNLP 2018), licensed **CC BY-SA 4.0**.
+Download: `uv run python -m sqlagent.download` (official Yale release, checksum-verified). Site: https://yale-lily.github.io/spider
+
+```bibtex
+@inproceedings{Yu&al.18c,
+  title     = {Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing and Text-to-SQL Task},
+  author    = {Tao Yu and Rui Zhang and Kai Yang and Michihiro Yasunaga and Dongxu Wang and Zifan Li and James Ma and Irene Li and Qingning Yao and Shanelle Roman and Zilin Zhang and Dragomir Radev},
+  booktitle = {EMNLP},
+  year      = {2018}
+}
+```
+`train_others.json` uses databases prepared by Finegan-Dollak et al. (2018) from Restaurants, GeoQuery, Scholar, Academic, IMDB and Yelp; see `data/raw/spider_data/README.txt` for those citations.

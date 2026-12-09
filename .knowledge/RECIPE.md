@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-09 (after Stage 0)._
+_Last updated: 2026-12-09 (after Task 1.1)._
 
 ---
 
@@ -74,4 +74,13 @@ Prints your HF username.
 ---
 
 ## Stage 1 · Data
-_Next._
+
+### 1.1 Download Spider
+`src/sqlagent/download.py` (stdlib only): downloads the official zip from Google Drive id `1403EGqzIDoHMdQF4c9Bkyl7dZLZ5Wt6J`, checks SHA-256 `00636695dabed6b5f4b8328a16b13e069a2f16591d5efcce57660669c85b121b`, extracts it (skipping `__MACOSX/`) into `data/raw/spider_data/`. Re-running skips work already done.
+```bash
+uv run python -m sqlagent.download                 # laptop
+python -m sqlagent.download --dest <path>          # Kaggle / elsewhere
+```
+**Check:** `data/raw/spider_data/` contains `train_spider.json` (7000), `train_others.json` (1659), `dev.json` (1034), `tables.json`, `database/` (166 DB folders, ~840 MB). `git status` does not show `data/`.
+
+_Next: 1.2 explore the data._

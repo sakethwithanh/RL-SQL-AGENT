@@ -42,3 +42,10 @@ _Filled in Tasks 5.2 / 6.1 after the official Unsloth notebooks run on Kaggle._
 - GitHub repo: https://github.com/sakethwithanh/RL-SQL-AGENT (public).
 - HF user: `sakethwithanH`. Token `rl-sql` is **fine-grained, Write preset, scoped to the personal account only** (least privilege; no org access).
 - Kaggle: phone-verified (GPU + internet enabled).
+
+### 2026-12-09 · Spider source, splits
+- **Source:** official Yale Google Drive release (`spider_data.zip`, 206 MB), SHA-256 `00636695…121b`, matching an independent HF mirror. Download via `python -m sqlagent.download`.
+- **Contents:** train_spider 7,000 + train_others 1,659 = **8,659 train** (146 DBs) · **dev 1,034** (20 DBs) · test 2,147 (206 DBs, in `test_database/`).
+- **Train and dev databases do not overlap (0 shared DBs)**, so dev measures generalisation to unseen schemas.
+- **Use:** train = train_spider + train_others. Eval = dev (eval_300 subset). **Test set kept untouched** as an optional final held-out check; never used for tuning.
+- **Licence:** CC BY-SA 4.0; citations in README.
