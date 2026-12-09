@@ -3,6 +3,13 @@
 Work **one task at a time**. Each task is small (roughly 30–90 min) and has a clear "done when".
 Tick `[x]` when done. Stages map to the phases in `PLAN.md`.
 
+**After every task (definition of done):**
+1. Task check passes (tests / numbers).
+2. `SYSTEM.md` updated: diagram status + component table.
+3. `RECIPE.md` updated: exact steps to rebuild this task from scratch.
+4. Concept note added/updated in `concepts/` if a new idea was learned.
+5. Tick `[x]` here, commit, push.
+
 Legend: 💻 laptop (no GPU) · ☁️ Kaggle GPU · 🤗 Hugging Face · 📝 writing/learning
 
 ---

@@ -1,0 +1,77 @@
+# Rebuild Recipe
+
+Exact steps to rebuild this project **from an empty folder**. **Updated after every task.**
+Each step: what to run, and how to check it worked.
+If a step changes, edit it here; this file always describes the *current* way.
+
+_Last updated: 2026-12-09 (after Stage 0)._
+
+---
+
+## Prerequisites
+
+| Need | Check |
+|---|---|
+| Linux/macOS terminal, `git` | `git --version` |
+| `uv` (Python manager) | `uv --version` (install: https://docs.astral.sh/uv/) |
+| GitHub account | – |
+| Kaggle account, **phone-verified** | Kaggle → Settings → Phone verification = Verified |
+| Hugging Face account + **fine-grained Write token** | see step 0.5 |
+
+No local GPU needed.
+
+---
+
+## Stage 0 · Setup
+
+### 0.1 Repo
+```bash
+mkdir RL-SQL && cd RL-SQL
+git init -b main
+```
+Create `.gitignore` blocking: `.env`, `data/raw/`, `*.sqlite`, `*.db`, `checkpoints/`, `*.gguf`, `*.safetensors`, `*.bin`, `*.pt`, `.venv/`, `__pycache__/`, `.pytest_cache/`.
+**Check:** `touch .env && git status --ignored` shows `.env` under ignored.
+
+### 0.2 Python project
+- `.python-version` contains `3.11`
+- `pyproject.toml`: name `sqlagent`, `requires-python = ">=3.11,<3.13"`, no runtime deps, dev group `pytest>=8`, hatchling build with `packages = ["src/sqlagent"]`
+- `src/sqlagent/__init__.py` with `__version__ = "0.1.0"`
+```bash
+uv sync
+uv run python -c "import sqlagent; print(sqlagent.__version__)"
+```
+**Check:** prints `0.1.0`, Python is 3.11.x.
+
+### 0.3 Tests
+- `[tool.pytest.ini_options]` in `pyproject.toml`: `testpaths = ["tests"]`
+- `tests/test_smoke.py` asserts the package version.
+```bash
+uv run pytest
+```
+**Check:** `1 passed`.
+
+### 0.4 Docs
+`.knowledge/` with `PLAN.md`, `TASKS.md`, `SYSTEM.md`, `RECIPE.md`, `decisions.md`, `results.md`, `concepts/`; `posts/README.md`; `.env.example` with `HF_TOKEN=hf_xxx...`.
+
+### 0.5 Accounts + secrets
+1. Create a **public** GitHub repo, then:
+   ```bash
+   git remote add origin https://github.com/<user>/<repo>.git
+   git push -u origin main
+   ```
+2. Kaggle: Settings → Phone verification.
+3. Hugging Face: Settings → Access Tokens → **Fine-grained**, preset **Write**, scope = your account only.
+   ```bash
+   cp .env.example .env   # paste real token; never commit
+   ```
+**Check token:**
+```bash
+set -a && . ./.env && set +a
+curl -s -H "Authorization: Bearer $HF_TOKEN" https://huggingface.co/api/whoami-v2 | python3 -c "import sys,json; print(json.load(sys.stdin)['name'])"
+```
+Prints your HF username.
+
+---
+
+## Stage 1 · Data
+_Next._

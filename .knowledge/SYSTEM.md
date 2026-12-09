@@ -1,0 +1,94 @@
+# System Map
+
+Living diagram of the whole system. **Updated after every task.**
+Status: ✅ built · 🚧 in progress · ⬜ planned
+
+_Last updated: 2026-12-09 (after Stage 0)._
+
+## 1. Whole system
+
+```mermaid
+flowchart LR
+    subgraph DATA["Stage 1 · Data 💻"]
+        RAW[("Spider raw<br/>questions + SQLite DBs")]:::planned
+        PREP["data_prep.py"]:::planned
+        SCHEMA["schema.py<br/>DB → prompt text"]:::planned
+        JSONL[("train.jsonl<br/>dev.jsonl<br/>eval_300.jsonl")]:::planned
+        RAW --> PREP --> JSONL
+        SCHEMA --> PREP
+    end
+
+    subgraph CORE["Stages 2–3 · Core 💻"]
+        DB["db.py<br/>safe SQL executor"]:::planned
+        PROMPTS["prompts.py + tools.py"]:::planned
+        PARSE["parsing.py<br/>text → tool call"]:::planned
+        REWARD["rewards.py<br/>format / executes / match"]:::planned
+        PARSE --> REWARD
+        DB --> REWARD
+    end
+
+    subgraph TRAIN["Stages 4–6 · Training ☁️ Kaggle"]
+        BASE["Base model<br/>~1.5B"]:::planned
+        SFT["SFT<br/>learn format"]:::planned
+        GRPO["GRPO<br/>learn correctness"]:::planned
+        EVAL["eval.py<br/>exec accuracy"]:::planned
+        BASE --> SFT --> GRPO
+    end
+
+    subgraph SHIP["Stages 7–8 · Ship 🤗"]
+        HUB[("HF Hub<br/>checkpoints, GGUF")]:::planned
+        SPACE["HF Space<br/>LangGraph + Gradio"]:::planned
+        HUB --> SPACE
+    end
+
+    JSONL --> SFT
+    JSONL --> GRPO
+    JSONL --> EVAL
+    PROMPTS --> SFT
+    PROMPTS --> GRPO
+    REWARD --> GRPO
+    REWARD --> EVAL
+    SFT -. checkpoints .-> HUB
+    GRPO -. checkpoints .-> HUB
+    DB --> SPACE
+
+    classDef done fill:#d1fadf,stroke:#12b76a,color:#054f31
+    classDef wip fill:#fef0c7,stroke:#f79009,color:#7a2e0e
+    classDef planned fill:#f2f4f7,stroke:#98a2b3,color:#344054
+```
+
+## 2. How code reaches each environment
+
+```mermaid
+flowchart LR
+    LAP["💻 Laptop<br/>write code + tests"] -- git push --> GH[("GitHub<br/>RL-SQL-AGENT")]
+    GH -- git clone --> KAG["☁️ Kaggle notebook<br/>GPU training"]
+    KAG -- push checkpoints --> HUB[("🤗 HF Hub")]
+    HUB -- pull to resume --> KAG
+    HUB -- GGUF --> SPACE["🤗 HF Space demo"]
+    SEC["🔑 HF_TOKEN"] -.-> LAP
+    SEC -.-> KAG
+```
+
+## 3. Component status
+
+| Component | File | Status | Purpose | Tested by |
+|---|---|---|---|---|
+| Project skeleton | `pyproject.toml`, `src/sqlagent/` | ✅ | installable package, Python 3.11 via uv | `tests/test_smoke.py` |
+| Docs | `.knowledge/` | ✅ | plan, tasks, decisions, results, concepts, this map, recipe | – |
+| Spider download | `data/raw/` | ⬜ 1.1 | raw questions + SQLite DBs | – |
+| Schema text | `src/sqlagent/schema.py` | ⬜ 1.3 | DB → compact prompt text | `tests/test_schema.py` |
+| Data prep | `src/sqlagent/data_prep.py` | ⬜ 1.4–1.5 | Spider → JSONL + eval_300 | – |
+| Safe executor | `src/sqlagent/db.py` | ⬜ 2.x | read-only, SELECT-only, timeout, row cap | `tests/test_db.py` |
+| Tools + prompts | `tools.py`, `prompts.py` | ⬜ 3.1 | tool schemas, system prompt | – |
+| Parsing | `parsing.py` | ⬜ 3.2 | model text → tool call | `tests/test_parsing.py` |
+| Rewards | `rewards.py` | ⬜ 3.3–3.5 | scoring + anti-hacking | `tests/test_rewards.py` |
+| Eval | `eval.py` | ⬜ 4.3 | execution accuracy | – |
+| SFT data + run | `sft_data.py`, `notebooks/02_sft` | ⬜ 5.x | format warm-up | – |
+| GRPO run | `notebooks/03_grpo` | ⬜ 6.x | RL training | – |
+| Export | `notebooks/05_export_gguf` | ⬜ 7.x | 4-bit GGUF | – |
+| Demo | `app/` | ⬜ 8.x | LangGraph agent + Gradio | – |
+
+## 4. Data flow (one example, end to end)
+
+_Filled in as Stages 1–3 are built: shows one real Spider question going through every component._
