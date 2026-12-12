@@ -44,6 +44,51 @@ def _format_value(value: object) -> str:
     return repr(value)
 
 
+def _tables(con: sqlite3.Connection) -> list[str]:
+    """User tables in creation order (SQLite's internal sqlite_* tables hidden)."""
+    return [
+        row[0]
+        for row in con.execute(
+            "SELECT name FROM sqlite_master "
+            "WHERE type = 'table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' "
+            "ORDER BY rowid"
+        )
+    ]
+
+
+def _primary_keys(con: sqlite3.Connection, table: str) -> list[str]:
+    # PRAGMA table_info rows: (cid, name, type, notnull, default, pk); pk = position in the key, 0 = not part
+    columns = list(con.execute(f"PRAGMA table_info({_quote(table)})"))
+    return [c[1] for c in sorted(columns, key=lambda c: c[5]) if c[5] > 0]
+
+
+def _table_lines(con: sqlite3.Connection, table: str, sample_rows: int) -> list[str]:
+    """`Table t: col (type, primary key), ...` plus optional `  e.g. (...)` sample rows."""
+    parts = []
+    for _cid, name, col_type, _notnull, _default, pk in con.execute(f"PRAGMA table_info({_quote(table)})"):
+        details = [col_type.lower()] if col_type else []
+        if pk:
+            details.append("primary key")
+        parts.append(f"{name} ({', '.join(details)})" if details else name)
+    lines = [f"Table {table}: " + ", ".join(parts)]
+    if sample_rows > 0:
+        for row in con.execute(f"SELECT * FROM {_quote(table)} LIMIT ?", (sample_rows,)):
+            lines.append("  e.g. (" + ", ".join(_format_value(v) for v in row) + ")")
+    return lines
+
+
+def _foreign_key_lines(con: sqlite3.Connection, table: str) -> list[str]:
+    lines = []
+    # PRAGMA foreign_key_list rows: (id, seq, ref_table, from, to, ...)
+    for fk in con.execute(f"PRAGMA foreign_key_list({_quote(table)})"):
+        ref_table, from_col, to_col = fk[2], fk[3], fk[4]
+        if to_col is None:  # "REFERENCES concert" with no column → its primary key
+            ref_pks = _primary_keys(con, ref_table)
+            to_col = ref_pks[fk[1]] if fk[1] < len(ref_pks) else "?"
+        lines.append(f"- {table}.{from_col} -> {ref_table}.{to_col}")
+    return lines
+
+
 def schema_text(db_path: str | Path, sample_rows: int = 0) -> str:
     """Describe every user table, its columns (+ types, primary keys) and foreign keys.
 
@@ -51,45 +96,9 @@ def schema_text(db_path: str | Path, sample_rows: int = 0) -> str:
     """
     con = connect_readonly(db_path)
     try:
-        tables = [
-            row[0]
-            for row in con.execute(
-                "SELECT name FROM sqlite_master "
-                "WHERE type = 'table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' "
-                "ORDER BY rowid"
-            )
-        ]
-
-        primary_keys: dict[str, list[str]] = {}
-        lines: list[str] = []
-        fk_lines: list[str] = []
-
-        for table in tables:
-            # PRAGMA table_info rows: (cid, name, type, notnull, default, pk)
-            columns = list(con.execute(f"PRAGMA table_info({_quote(table)})"))
-            primary_keys[table] = [c[1] for c in sorted(columns, key=lambda c: c[5]) if c[5] > 0]
-
-            parts = []
-            for _cid, name, col_type, _notnull, _default, pk in columns:
-                details = [col_type.lower()] if col_type else []
-                if pk:
-                    details.append("primary key")
-                parts.append(f"{name} ({', '.join(details)})" if details else name)
-            lines.append(f"Table {table}: " + ", ".join(parts))
-
-            if sample_rows > 0:
-                rows = con.execute(f"SELECT * FROM {_quote(table)} LIMIT ?", (sample_rows,))
-                for row in rows:
-                    lines.append("  e.g. (" + ", ".join(_format_value(v) for v in row) + ")")
-
-        for table in tables:
-            # PRAGMA foreign_key_list rows: (id, seq, ref_table, from, to, ...)
-            for fk in con.execute(f"PRAGMA foreign_key_list({_quote(table)})"):
-                ref_table, from_col, to_col = fk[2], fk[3], fk[4]
-                if to_col is None:  # "REFERENCES concert" with no column → its primary key
-                    ref_pks = primary_keys.get(ref_table, [])
-                    to_col = ref_pks[fk[1]] if fk[1] < len(ref_pks) else "?"
-                fk_lines.append(f"- {table}.{from_col} -> {ref_table}.{to_col}")
+        tables = _tables(con)
+        lines = [line for t in tables for line in _table_lines(con, t, sample_rows)]
+        fk_lines = [line for t in tables for line in _foreign_key_lines(con, t)]
     finally:
         con.close()
 
@@ -97,3 +106,32 @@ def schema_text(db_path: str | Path, sample_rows: int = 0) -> str:
         lines.append("Foreign keys:")
         lines.extend(fk_lines)
     return "\n".join(lines)
+
+
+def list_tables(db_path: str | Path) -> list[str]:
+    con = connect_readonly(db_path)
+    try:
+        return _tables(con)
+    finally:
+        con.close()
+
+
+def describe_table(db_path: str | Path, table: str, sample_rows: int = 3) -> str | None:
+    """One table's columns, sample rows and outgoing foreign keys. None if the table doesn't exist.
+
+    The name is matched case-insensitively against the REAL table list, so a model-supplied
+    name is never pasted into SQL unless it is an existing table.
+    """
+    con = connect_readonly(db_path)
+    try:
+        match = next((t for t in _tables(con) if t.lower() == table.strip().lower()), None)
+        if match is None:
+            return None
+        lines = _table_lines(con, match, sample_rows)
+        fks = _foreign_key_lines(con, match)
+        if fks:
+            lines.append("Foreign keys:")
+            lines.extend(fks)
+        return "\n".join(lines)
+    finally:
+        con.close()

@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-12 (after Stage 2)._
+_Last updated: 2026-12-12 (after Task 3.1)._
 
 ---
 
@@ -167,4 +167,14 @@ uv run python -m sqlagent.gold_check     # ~6 s; writes data/gold_profile.jsonl 
 ---
 
 ## Stage 3 · Parsing + rewards
-_Next: 3.1 tools + prompts._
+
+### 3.1 Tools + prompts
+- `schema.py` refactor: helpers `_tables`, `_table_lines`, `_foreign_key_lines`; new `list_tables(db)` and `describe_table(db, table, sample_rows=3)` (case-insensitive match against the real table list; returns `None` if missing). `schema_text` output unchanged; `eval_300.jsonl` regenerates identical.
+- `tools.py`: `TOOL_SCHEMAS` (JSON-schema style) for `list_tables`, `describe_table(table)`, `run_sql(query)`, `final_answer(sql)`; `validate_args`; `run_tool(db, name, args) -> str` (errors as `"Error..."` strings; `run_sql` shows header + ≤20 rows + `(N rows)` / `(showing first 20 of N rows)`).
+- `prompts.py`: `SYSTEM_PROMPT_SINGLE` (one `final_answer` JSON object, 3 rules), `SYSTEM_PROMPT_AGENT` (all 4 tools with JSON examples), `build_messages(example, mode)`: single = schema + question; agent = db_id + question only. Never includes gold SQL.
+```bash
+uv run pytest -q     # 114 passed
+```
+**Check:** prompt ≈301 tokens median / 811 max on eval_300.
+
+_Next: 3.2 parsing._

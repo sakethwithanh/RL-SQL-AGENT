@@ -55,7 +55,7 @@ Goal: a sandbox where model-written SQL can't hurt anything or hang.
 ## Stage 3: Parsing + rewards 💻 (the heart of the project)
 Goal: a scoring system that is correct and hard to cheat.
 
-- [ ] **3.1 Tools + prompts** · `tools.py` (4 tool schemas), `prompts.py` (system prompt).
+- [x] **3.1 Tools + prompts** · `tools.py` (4 tool schemas), `prompts.py` (system prompt).
   Done when: the prompt for one example prints and reads well.
 - [ ] **3.2 Parsing** · `parsing.py` extracts a JSON tool call from model text, tests first.
   Done when: tests pass for valid, broken, extra-text and multiple-call cases.

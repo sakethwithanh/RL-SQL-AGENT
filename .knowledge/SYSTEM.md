@@ -3,7 +3,7 @@
 Living diagram of the whole system. **Updated after every task.**
 Status: ✅ built · 🚧 in progress · ⬜ planned
 
-_Last updated: 2026-12-12 (after Stage 2)._
+_Last updated: 2026-12-12 (after Task 3.1)._
 
 ## 1. Whole system
 
@@ -22,7 +22,7 @@ flowchart LR
 
     subgraph CORE["Stages 2–3 · Core 💻"]
         DB["db.py<br/>safe SQL executor<br/>6 security layers"]:::done
-        PROMPTS["prompts.py + tools.py"]:::planned
+        PROMPTS["prompts.py + tools.py<br/>4 tools, 2 modes"]:::done
         PARSE["parsing.py<br/>text → tool call"]:::planned
         REWARD["rewards.py<br/>format / executes / match"]:::planned
         PARSE --> REWARD
@@ -84,7 +84,7 @@ flowchart LR
 | SQL normalizer | `src/sqlagent/sql_utils.py` | ✅ | `normalize_sql`: collapse whitespace **outside quotes**, drop trailing `;` | `tests/test_sql_utils.py` (16) + execution check on all 9,693 gold queries |
 | Safe executor | `src/sqlagent/db.py` | ✅ | `execute_sql(db, sql, timeout_s=2, max_rows=10000) -> ExecResult`; 6 layers: gate check, authorizer, read-only, single statement, timeout, size limits; never raises on bad SQL | `tests/test_db.py` (40) + layer-off demo |
 | Gold profiler | `src/sqlagent/gold_check.py` → `data/gold_profile.jsonl` | ✅ | runs every gold query (30 s / 1M rows) and records ok / error / n_rows / time, used to filter GRPO questions | `tests/test_gold_check.py` |
-| Tools + prompts | `tools.py`, `prompts.py` | ⬜ 3.1 | tool schemas, system prompt | – |
+| Tools + prompts | `src/sqlagent/tools.py`, `src/sqlagent/prompts.py` | ✅ | 4 tools (`list_tables`, `describe_table`, `run_sql`, `final_answer`) + `run_tool()` (never raises); `build_messages(example, mode="single"\|"agent")` | `tests/test_tools.py` (22) |
 | Parsing | `parsing.py` | ⬜ 3.2 | model text → tool call | `tests/test_parsing.py` |
 | Rewards | `rewards.py` | ⬜ 3.3–3.5 | scoring + anti-hacking | `tests/test_rewards.py` |
 | Eval | `eval.py` | ⬜ 4.3 | execution accuracy | – |
@@ -110,7 +110,13 @@ Foreign keys:
 - singer_in_concert.Singer_ID -> singer.Singer_ID
 - singer_in_concert.concert_ID -> concert.concert_ID
 ```
-**Step 2: prompt → model → tool call** ⬜ (Stage 3)
+**Step 2a: prompt** ✅ (`build_messages(example)`, single mode, ~301 tokens median on eval_300)
+```
+[system] You are an expert SQLite assistant ... Reply with exactly one JSON object and nothing else:
+         {"tool": "final_answer", "args": {"sql": "..."}}  + 3 rules
+[user]   Database schema:\n<schema_text>\n\nQuestion: How many singers do we have?
+```
+**Step 2b: model → text → parsed tool call** ⬜ (3.2)
 **Step 3: run SQL safely** ✅
 ```
 execute_sql(db, "SELECT count(*) FROM singer")

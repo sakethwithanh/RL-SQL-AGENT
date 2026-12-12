@@ -132,3 +132,15 @@ Updated whenever a new term appears.
 | **Percentile (p50, p99)** | p50 = middle value (median); p99 = 99% of values are below this. Worst cases hide in the tail |
 | **Regression test** | A test added for a bug found in the wild, so it can never silently come back |
 | **Unscorable question** | One whose gold answer is broken / times out / can't be verified, so no fair marks are possible |
+
+## Agent terms
+
+| Term | Plain meaning (10th-grade) |
+|---|---|
+| **System prompt** | The fixed instructions at the top of every question paper |
+| **Chat template** | Each model's own special-token wrapping of system/user/assistant messages |
+| **Tool call** | The model's request to do something: `{"tool": "run_sql", "args": {...}}` |
+| **Observation** | What the agent sees after acting (a tool's output text) |
+| **Episode / trajectory** | One full attempt at a question: all turns from first call to `final_answer` |
+| **Ablation** | An experiment that removes or changes one thing to measure its effect (e.g. with vs without reasoning) |
+| **Input validation** | Checking untrusted input against what's allowed before using it (table name vs real table list) |

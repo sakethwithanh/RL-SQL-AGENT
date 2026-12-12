@@ -85,3 +85,11 @@ Measured by `python -m sqlagent.gold_check` (all 9,693 gold queries, 30 s / 1M-r
   - **GRPO:** exclude (no honest signal).
   - **SFT:** keep (the SQL is still correct to imitate).
   - **Eval:** keep in eval_300 for honesty; **report accuracy on the 13 empty-gold questions separately** so a model gaming empties is visible.
+
+### 2026-12-12 · Prompt and tool design (Task 3.1)
+- **No reasoning text before the tool call (for now).** Reasoning costs ~150–300 tokens × 8 answers per GRPO step and ~10 s per turn on the CPU demo. Revisit as an **ablation** (with vs without short reasoning) once single-turn GRPO works.
+- **Own JSON tool-call format** `{"tool": ..., "args": {...}}`, not each model's native tool syntax: one parser for any base model; documented in the system prompt.
+- **No sample rows in the single-turn prompt** (closes the 1.3 open question): tokens × 8 in GRPO. The agent can call `describe_table` for samples. Revisit if the baseline shows value-format errors (e.g. `'france'` vs `'France'`).
+- **Agent mode starts without the schema:** the model must discover it with `list_tables` / `describe_table`. Makes the demo's step-by-step tool use meaningful and scales to big DBs. Revisitable.
+- **Rule "return only the columns the question asks for"** in the prompt: discourages `SELECT *` (which also fails result matching).
+- **`run_sql` shows 20 rows to the model**, but scoring always uses the full result (up to 10,000).
