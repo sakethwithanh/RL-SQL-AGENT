@@ -71,11 +71,11 @@ Goal: prove the Kaggle pipeline works and measure the untrained model.
 
 - [ ] **4.1 Hello Kaggle** · notebook: GPU on, clone repo, `pip install -e .`, read HF secret, `nvidia-smi`.
   Done when: all cells run green.
-- [ ] **4.2 Choose base model** 📝 · check the Unsloth GRPO-supported list; record the choice in `.knowledge/decisions.md`.
+- [x] **4.2 Choose base model** 📝 · check the Unsloth GRPO-supported list; record the choice in `.knowledge/decisions.md`.
   Done when: the exact HF model ID is recorded with a reason.
 - [ ] **4.3 `eval.py`** · single-turn eval loop; smoke test on laptop CPU with 3 examples.
   Done when: it prints accuracy / format% / exec% / latency for 3 examples.
-- [ ] **4.4 Baseline run** · `01_baseline_eval.ipynb` on eval_300.
+- [ ] **4.4 Baseline run** · `01_baseline_eval.ipynb` on eval_300, **3 candidates** (Qwen2.5-Coder-1.5B, Qwen3-1.7B no-think, Qwen3-4B-Instruct-2507).
   Done when: numbers are in `.knowledge/results.md`.
 - [ ] **4.5 Post #1** 📝 · `posts/phase-2.md`.
 

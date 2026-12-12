@@ -11,7 +11,7 @@ Format: **date · decision** · why · alternatives considered.
 
 ### 2026-12-09 · Start with a ~1.5B model, scale to 3–4B only if time allows
 - **Why:** faster GRPO iteration on free GPUs, and faster CPU inference on the free HF Space.
-- **Exact model ID:** _TBD in Task 4.2 (must be on Unsloth's GRPO-supported list)._
+- **Exact model ID:** see the 2026-12-12 "Base model" entry below (Task 4.2).
 
 ### 2026-12-09 · Single-turn GRPO first, multi-turn as a stretch goal
 - **Why:** single-turn is supported out of the box by TRL/Unsloth; multi-turn needs a custom rollout loop and more memory.
@@ -118,3 +118,17 @@ Measured by `python -m sqlagent.gold_check` (all 9,693 gold queries, 30 s / 1M-r
 - **Gold failures raise**, since they're our bug; broken/huge/empty golds are filtered out of GRPO beforehand (Task 2.3).
 - **Gold results cached** per (db, sql): a GRPO group scores 8 replies against one gold.
 - **Known risk, "farming" 0.4 on hard questions:** when no answer in a group is correct, a safe always-runs query (e.g. `SELECT *`) is the best in the group and gets reinforced. Mitigations: (1) small partial rewards, (2) difficulty filter (Task 6.3) so groups usually contain a correct answer, (3) watch the share of trivial queries in rollout logs, (4) option: anneal partial rewards to 0 once format is learned.
+
+### 2026-12-12 · Base model candidates (Task 4.2), final pick after the baseline (4.4)
+Checked on the Hugging Face API (licence tags) + web research.
+
+| Role | HF model ID (Unsloth copy) | Licence | Why |
+|---|---|---|---|
+| **Primary / start** | `Qwen/Qwen2.5-Coder-1.5B-Instruct` (`unsloth/Qwen2.5-Coder-1.5B-Instruct`) | Apache-2.0 | Code-specialist pretraining (SQL-aware); several public SFT/GRPO-on-Spider projects with the same recipe to compare against; fast on T4; ~1 GB Q4 GGUF for the CPU demo |
+| Candidate | `Qwen/Qwen3-1.7B` (thinking disabled) | Apache-2.0 | Newer general model, similar size: tests "specialist vs newer generalist" |
+| **Scale-up / final** | `Qwen/Qwen3-4B-Instruct-2507` (`unsloth/Qwen3-4B-Instruct-2507`) | Apache-2.0 | Official Unsloth Kaggle GRPO notebook exists for Qwen3-4B; "Instruct-2507" = non-thinking variant (matches our no-reasoning decision); still ≤ 4B for the GGUF demo |
+| **Rejected** | `Qwen/Qwen2.5-Coder-3B-Instruct` | **other (Qwen Research, non-commercial)** | Publishing a public fine-tune under a research licence is awkward for a portfolio |
+
+- **Reference numbers (community, not controlled; different prompts/subsets):** Qwen2.5-Coder-1.5B + GRPO with execution reward on Spider dev: 62.2 → 70.2 (github.com/LL333111/rl-text2sql); QLoRA SFT on one T4: 68.5 → 74.1 (github.com/sgupta005/sqlsmith). Specialised small-model papers reach ~79–85% on Spider with heavier methods (SLM-SQL, FINER-SQL).
+- **Risk noted:** Reward-SQL (arXiv 2505.04671) observed reward hacking and volatile training with GRPO on Qwen2.5-Coder-1.5B-Instruct. Covered by our anti-hacking tests + rollout reading.
+- **Plan:** Task 4.4 scores all three candidates on eval_300 (inference only, cheap). Pick the GRPO base from measured numbers, not reputation.
