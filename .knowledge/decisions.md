@@ -155,3 +155,11 @@ Checked on the Hugging Face API (licence tags) + web research.
 ### 2026-12-12 · Notebook gotcha: in-kernel import after `pip install -e .`
 - `!python -m sqlagent...` worked but `from sqlagent import ...` in a cell failed (`ModuleNotFoundError`): the Jupyter kernel computed `sys.path` at startup, before the editable install added its `.pth` entry; `!` commands start fresh processes and see it.
 - **Fix:** setup cell does `sys.path.insert(0, '/kaggle/working/RL-SQL-AGENT/src')` + `importlib.invalidate_caches()` and imports `sqlagent` as a check. Apply to every notebook that imports in-kernel.
+
+### 2026-12-12 · Training base: Qwen3-1.7B first, Qwen3-4B-Instruct-2507 for the final run (after Task 4.4)
+- Baseline (eval_300): Coder-1.5B 46.3%, **Qwen3-1.7B 54.7%**, Qwen3-4B-2507 72.0%.
+- **Qwen3-1.7B for building SFT + GRPO:** cheap/fast iterations on a T4, large headroom (54.7% → ?), more questions in the "sometimes right" zone for GRPO, fast CPU demo.
+- **Qwen3-4B-Instruct-2507 for one final run** with the proven recipe, if GPU quota allows (best absolute number).
+- **Drop Qwen2.5-Coder-1.5B:** worst on every metric under our prompt/format (the "specialist came last" finding).
+- Qwen3-1.7B is a hybrid thinking model: always use `enable_thinking=False` in the chat template (training and eval) to match the no-reasoning decision.
+- **Not repairing model output:** the 4B's trailing "." is left as a model error; SFT should remove the habit.

@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-12 (after Task 4.3)._
+_Last updated: 2026-12-12 (after Stage 4)._
 
 ---
 
@@ -233,4 +233,18 @@ Cells: GPU + Python → `%cd /kaggle/working`, clone, `pip install -e . pytest` 
 uv run pytest tests/test_eval.py -v   # 11 passed (oracle fake model on real eval_300 = 100%, 13 empty-gold)
 ```
 
-_Next: 4.4 baseline on Kaggle (`notebooks/01_baseline_eval.ipynb`)._
+### 4.4 Baseline (`notebooks/01_baseline_eval.ipynb`)
+Import from GitHub, GPU T4 x2, Internet on, tick `HF_TOKEN`, **Run All** (~30 min).
+Cells: setup (clone, install, secret, **`sys.path.insert(0, '/kaggle/working/RL-SQL-AGENT/src')`** so the kernel can import) → data (+ `git diff --quiet data/eval_300.jsonl`) → config (3 models) → smoke test (3 questions, read raw replies) → full eval of each model (`make_hf_generator` → `evaluate` → `save_run` → `free_generator`) → comparison table → `upload_folder` to private HF dataset `<user>/rl-sql-runs`.
+Pull results to the laptop (git-ignored `runs/`):
+```bash
+set -a && . ./.env && set +a
+curl -s -H "Authorization: Bearer $HF_TOKEN" "https://huggingface.co/api/datasets/<user>/rl-sql-runs/tree/main/runs?recursive=true"   # list files
+curl -s -L -H "Authorization: Bearer $HF_TOKEN" -o <path> "https://huggingface.co/datasets/<user>/rl-sql-runs/resolve/main/<path>"
+```
+**Check (2026-12-12):** Coder-1.5B 46.3%, Qwen3-1.7B 54.7%, Qwen3-4B-2507 72.0% execution accuracy (see results.md).
+
+---
+
+## Stage 5 · SFT
+_Next: 5.1 SFT data._

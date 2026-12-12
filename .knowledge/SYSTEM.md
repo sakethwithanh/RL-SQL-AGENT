@@ -3,7 +3,7 @@
 Living diagram of the whole system. **Updated after every task.**
 Status: ✅ built · 🚧 in progress · ⬜ planned
 
-_Last updated: 2026-12-12 (after Task 4.3)._
+_Last updated: 2026-12-12 (after Stage 4)._
 
 ## 1. Whole system
 
@@ -32,7 +32,7 @@ flowchart LR
     end
 
     subgraph TRAIN["Stages 4–6 · Training ☁️ Kaggle"]
-        BASE["Base model<br/>~1.5B"]:::planned
+        BASE["Base model<br/>Qwen3-1.7B (54.7% baseline)"]:::done
         SFT["SFT<br/>learn format"]:::planned
         GRPO["GRPO<br/>learn correctness"]:::planned
         EVAL["eval.py + generate.py<br/>exec accuracy"]:::done

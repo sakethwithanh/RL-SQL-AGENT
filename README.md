@@ -11,13 +11,15 @@ each SQL query the model writes is executed on a real database, and the reward i
 
 ## Results
 
-_Coming soon. Base vs SFT vs SFT+GRPO on 300 Spider dev questions._
+Execution accuracy on `eval_300` (300 Spider dev questions, 20 unseen databases), greedy decoding, Kaggle T4.
 
-| Model | Execution accuracy | Valid format | Executable |
-|---|---|---|---|
-| Base | – | – | – |
-| SFT | – | – | – |
-| SFT + GRPO | – | – | – |
+| Model | Stage | Execution accuracy | Strict format | Executable |
+|---|---|---|---|---|
+| Qwen2.5-Coder-1.5B-Instruct | untrained baseline | 46.3% | 0.0% | 66.7% |
+| Qwen3-1.7B (thinking off) | untrained baseline | 54.7% | 90.3% | 86.7% |
+| Qwen3-4B-Instruct-2507 | untrained baseline | 72.0% | 100.0% | 92.3% |
+| Qwen3-1.7B | + SFT | – | – | – |
+| Qwen3-1.7B | + SFT + GRPO | – | – | – |
 
 ## Links
 
