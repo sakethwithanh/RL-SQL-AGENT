@@ -32,7 +32,17 @@ def make_hf_generator(
     if model.dtype != torch_dtype:  # older transformers ignored `dtype=` and loaded fp32: reload properly
         del model
         model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch_dtype, device_map=device)
+    return wrap_model(model, tok, max_new_tokens=max_new_tokens, chat_template_kwargs=chat_template_kwargs)
+
+
+def wrap_model(model, tok, max_new_tokens: int = 256, chat_template_kwargs: dict | None = None):
+    """Turn an already-loaded (model, tokenizer), e.g. one just trained in this notebook, into a GenerateFn."""
+    import torch
+
     model.eval()
+    tok.padding_side = "left"
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
     template_kwargs = chat_template_kwargs or {}
 
     def generate(batch: list[list[dict]]) -> list[str]:
@@ -40,7 +50,7 @@ def make_hf_generator(
             tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, **template_kwargs)
             for messages in batch
         ]
-        enc = tok(texts, return_tensors="pt", padding=True).to(model.device)
+        enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(model.device)
         with torch.inference_mode():
             out = model.generate(
                 **enc,
