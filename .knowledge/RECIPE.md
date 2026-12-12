@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-10 (after Task 1.3)._
+_Last updated: 2026-12-12 (after Task 1.4)._
 
 ---
 
@@ -107,4 +107,19 @@ uv run pytest tests/test_schema.py -v
 ```
 **Check:** 13 passed (incl. `test_every_spider_database_works` over all 166 DBs). Schema size: median ≈156 tokens, max ≈1,759 (`baseball_1`).
 
-_Next: 1.4 build JSONL._
+### 1.4 Build JSONL
+**`src/sqlagent/sql_utils.py`** → `normalize_sql(sql)`: walks the query char by char, tracking whether it's inside `'...'`, `"..."` or `` `...` ``. Outside quotes: runs of whitespace → one space. Then strips outer whitespace and trailing `;` (only if not inside an unterminated quote). Never changes case or quoted text. Idempotent; never raises.
+
+**`src/sqlagent/data_prep.py`** → `build_examples(spider_dir, split)`:
+- `train` = `train_spider.json` + `train_others.json` (in that order), `dev` = `dev.json`
+- row = `{"id": "<split>_<00000>", "db_id", "question", "gold_sql": normalize_sql(query), "schema_text": schema_text(db)}` (schema cached per DB)
+- `write_jsonl` (UTF-8, `ensure_ascii=False`) / `read_jsonl`
+- `.gitignore`: `data/*.jsonl` (generated, ~13 MB)
+```bash
+uv run pytest -q                       # 41 passed
+uv run python -m sqlagent.data_prep    # train: 8659 / 146 DBs, dev: 1034 / 20 DBs
+```
+**Check:** counts above; `0` gold queries end in `;`; only 6 contain double spaces, all inside quoted strings (real data).
+**Safety check (one-off, done 2026-12-12):** executed every gold query raw vs normalized: 7,676 changed text with **identical results**, 3 errored identically (broken in Spider), **0 different**.
+
+_Next: 1.5 eval_300._

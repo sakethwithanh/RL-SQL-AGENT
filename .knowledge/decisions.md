@@ -55,3 +55,10 @@ _Filled in Tasks 5.2 / 6.1 after the official Unsloth notebooks run on Kaggle._
 - **Why not `CREATE TABLE` statements:** about 2× more tokens for the same information; compact lines are easier to scan. Can revisit if the baseline struggles.
 - **Sample rows:** supported (`sample_rows=N`), default off. They show value formats (e.g. `Year` stored as text `'2014'`) but cost tokens. **Decide in Task 3.1** (prompt design).
 - **Size:** median ≈156 tokens, max ≈1,759 (`baseball_1`), ~1,219 (`cre_Drama_Workshop_Groups`). Big schemas matter for GRPO (Group Relative Policy Optimization) memory on a T4. Consider a max prompt length / filtering in Stage 6.
+
+### 2026-12-12 · Normalize gold SQL whitespace (outside quotes only)
+- **Why:** 6,624 / 8,659 train gold queries have odd spacing (`a  =  b`), 2,046 have trailing `;`. SFT (Supervised Fine-Tuning) would teach the model to copy that noise.
+- **Risk:** spaces inside quotes are data (`'Schmidt ,  Kertzmann and Lubowitz'` really exists in a Spider DB). Collapsing them changes the gold *result*, which corrupts every reward.
+- **How:** `normalize_sql` only touches text outside `'`, `"`, `` ` ``. Proven by executing raw vs normalized for all 9,693 gold queries: **0 result differences**.
+- **Consequence:** `gold_sql` in our JSONL is the normalized form; raw Spider stays untouched in `data/raw/`.
+- **Found:** 3 gold queries error even in raw Spider → investigate in Task 2.3.

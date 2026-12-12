@@ -3,7 +3,7 @@
 Living diagram of the whole system. **Updated after every task.**
 Status: ✅ built · 🚧 in progress · ⬜ planned
 
-_Last updated: 2026-12-10 (after Task 1.3)._
+_Last updated: 2026-12-12 (after Task 1.4)._
 
 ## 1. Whole system
 
@@ -13,9 +13,9 @@ flowchart LR
         DL["download.py"]:::done
         RAW[("Spider raw<br/>8,659 train · 1,034 dev<br/>166 SQLite DBs")]:::done
         DL --> RAW
-        PREP["data_prep.py"]:::planned
+        PREP["data_prep.py<br/>+ sql_utils.normalize_sql"]:::done
         SCHEMA["schema.py<br/>DB → prompt text"]:::done
-        JSONL[("train.jsonl<br/>dev.jsonl<br/>eval_300.jsonl")]:::planned
+        JSONL[("train.jsonl 8,659<br/>dev.jsonl 1,034<br/>eval_300.jsonl ⬜")]:::wip
         RAW --> PREP --> JSONL
         SCHEMA --> PREP
     end
@@ -80,7 +80,8 @@ flowchart LR
 | Docs | `.knowledge/` | ✅ | plan, tasks, decisions, results, concepts, this map, recipe | – |
 | Spider download | `src/sqlagent/download.py` → `data/raw/spider_data/` | ✅ | download + SHA-256 verify + extract (idempotent) | manual check (Task 1.1) |
 | Schema text | `src/sqlagent/schema.py` | ✅ | DB → compact prompt text (tables, types, primary keys, foreign keys, optional sample rows); read-only | `tests/test_schema.py` (13 tests, incl. all 166 Spider DBs) |
-| Data prep | `src/sqlagent/data_prep.py` | ⬜ 1.4–1.5 | Spider → JSONL + eval_300 | – |
+| Data prep | `src/sqlagent/data_prep.py` → `data/train.jsonl`, `data/dev.jsonl` | 🚧 (1.4 ✅, eval_300 ⬜ 1.5) | Spider → clean JSONL rows `{id, db_id, question, gold_sql, schema_text}` | `tests/test_data_prep.py` |
+| SQL normalizer | `src/sqlagent/sql_utils.py` | ✅ | `normalize_sql`: collapse whitespace **outside quotes**, drop trailing `;` | `tests/test_sql_utils.py` (16) + execution check on all 9,693 gold queries |
 | Safe executor | `src/sqlagent/db.py` | ⬜ 2.x | read-only, SELECT-only, timeout, row cap | `tests/test_db.py` |
 | Tools + prompts | `tools.py`, `prompts.py` | ⬜ 3.1 | tool schemas, system prompt | – |
 | Parsing | `parsing.py` | ⬜ 3.2 | model text → tool call | `tests/test_parsing.py` |

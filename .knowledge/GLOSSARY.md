@@ -91,3 +91,14 @@ Updated whenever a new term appears.
 | **RLHF** | Reinforcement Learning from Human Feedback | RL where rewards come from human preferences (via a reward model), e.g. early ChatGPT |
 | **Difficulty filter** | – | Keep only training questions the model gets right 1–3 out of 4 times, where learning happens |
 | **Gradient** | – | The direction and size of each nudge to the model's numbers |
+
+## Data engineering terms
+
+| Term | Plain meaning (10th-grade) |
+|---|---|
+| **Normalization** (of text) | Tidying the *look* (spaces, semicolons) without changing the *meaning* |
+| **Semantic equivalence** | Two queries mean the same thing; we test it by running both and comparing results |
+| **Idempotent** | Doing it twice = doing it once (`normalize(normalize(x)) == normalize(x)`) |
+| **State machine** | Code whose behaviour depends on a small remembered state (e.g. "inside quotes?") |
+| **Caching** | Compute once, reuse (each DB schema built once for many questions) |
+| **Stable ID** | An example's name never changes between runs (`train_00042`), so results line up |

@@ -37,7 +37,7 @@ Goal: Spider downloaded, understood, and converted to clean JSONL.
   Done when: you can explain what `db_id`, `question` and `query` mean.
 - [x] **1.3 Schema to text** · `schema.py` turns a SQLite DB into compact prompt text, with tests.
   Done when: tests pass and the output for one DB looks readable.
-- [ ] **1.4 Build JSONL** · `data_prep.py` writes `data/train.jsonl` and `data/dev.jsonl`.
+- [x] **1.4 Build JSONL** · `data_prep.py` writes `data/train.jsonl` and `data/dev.jsonl`.
   Done when: row counts match Spider and each row has all 5 fields.
 - [ ] **1.5 Eval subset** · seeded random 300 dev examples saved to `data/eval_300.jsonl`.
   Done when: running twice gives an identical file.
@@ -50,7 +50,7 @@ Goal: a sandbox where model-written SQL can't hurt anything or hang.
 - [ ] **2.2 Implement `db.py`** · read-only URI, statement check, progress-handler timeout, row cap.
   Done when: all of 2.1 passes.
 - [ ] **2.3 Gold sanity check** · run every dev gold SQL through the executor.
-  Done when: the failure count is reported, with reasons.
+  Done when: the failure count is reported, with reasons. (Known: 3 gold queries already error in raw Spider; found in Task 1.4.)
 
 ## Stage 3: Parsing + rewards 💻 (the heart of the project)
 Goal: a scoring system that is correct and hard to cheat.
