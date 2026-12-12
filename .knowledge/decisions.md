@@ -145,3 +145,9 @@ Checked on the Hugging Face API (licence tags) + web research.
 - `00_hello_kaggle.ipynb`: clone + install + HF secret + Spider download + **201 tests pass on Kaggle**; rebuilt eval_300 == committed file.
 - GPUs: 2 × Tesla T4, 15.6 GB, compute capability 7.5 (Turing).
 - `torch.cuda.is_bf16_supported()` printed **True**, but that counts **software emulation**; the T4 has no bf16 tensor-core support (`including_emulation=False` → False). **Decision: fp16.** Notebook now prints both checks.
+
+### 2026-12-12 · Evaluation protocol (Task 4.3)
+- **Greedy decoding** (`do_sample=False`) for every eval: deterministic, so a score difference means a model difference, not dice. (Training uses temperature > 0 because GRPO needs variety; eval needs repeatability.)
+- **Model-agnostic examiner:** `eval.py` only sees a `generate_fn`, so it's tested on the laptop with fake models (incl. a perfect oracle on the real eval_300 = 100%).
+- **Reported per run:** execution accuracy (headline), strict format %, parsed %, executable %, mean reward, seconds/question (batched throughput, not single-request latency), reason counts, and accuracy on **empty-gold (13)** vs **non-empty-gold (287)** questions separately.
+- **Run artifacts:** `runs/<YYYYMMDD-phase-name>/records.jsonl` + `summary.json` (with config: model id, decoding, dtype, batch size, git commit, library versions), uploaded to the private HF dataset repo `<user>/rl-sql-runs`.

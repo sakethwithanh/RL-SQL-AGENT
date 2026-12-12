@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-12 (after Task 4.1)._
+_Last updated: 2026-12-12 (after Task 4.3)._
 
 ---
 
@@ -226,4 +226,11 @@ Kaggle → **+ Create → New Notebook** → **File → Import Notebook → GitH
 Cells: GPU + Python → `%cd /kaggle/working`, clone, `pip install -e . pytest` → HF `whoami` → `sqlagent.download` + `sqlagent.data_prep` → `pytest` → torch/GPU/bf16 checks.
 **Check (2026-12-12):** `HF user: <you>`, `201 passed`, 2 × T4 15.6 GB cc 7.5, torch 2.11.0+cu130, Python 3.13.16; bf16 native = False → train fp16. **Stop the session (⏻) when done.**
 
-_Next: 4.3 eval.py._
+### 4.3 `eval.py` + `generate.py`
+- `eval.py`: `GenerateFn = list[list[message]] -> list[str]`. `evaluate()` batches prompts (`build_messages`), times each batch, scores every reply with `rewards.score`, records `{id, db_id, question, gold_sql, reply, pred_sql, strict, parsed, format, executes, match, reward, reason, gold_empty, sec_per_question}`; summary adds rates + `reasons` + `empty_gold` / `non_empty_gold` accuracy. Raises if the model returns the wrong number of replies. `save_run(report, out_dir, run_id, config)` → `<run_id>/records.jsonl` + `summary.json`.
+- `generate.py` (Kaggle only, lazy torch/transformers imports): `make_hf_generator(model_id, max_new_tokens=256, dtype="float16", chat_template_kwargs=...)`: left padding, chat template, **greedy** (`do_sample=False`), returns only new tokens; falls back to `torch_dtype=` if `dtype=` is ignored. `free_generator()` releases GPU memory.
+```bash
+uv run pytest tests/test_eval.py -v   # 11 passed (oracle fake model on real eval_300 = 100%, 13 empty-gold)
+```
+
+_Next: 4.4 baseline on Kaggle (`notebooks/01_baseline_eval.ipynb`)._

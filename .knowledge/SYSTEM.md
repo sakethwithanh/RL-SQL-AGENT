@@ -3,7 +3,7 @@
 Living diagram of the whole system. **Updated after every task.**
 Status: ✅ built · 🚧 in progress · ⬜ planned
 
-_Last updated: 2026-12-12 (after Task 4.1)._
+_Last updated: 2026-12-12 (after Task 4.3)._
 
 ## 1. Whole system
 
@@ -35,7 +35,7 @@ flowchart LR
         BASE["Base model<br/>~1.5B"]:::planned
         SFT["SFT<br/>learn format"]:::planned
         GRPO["GRPO<br/>learn correctness"]:::planned
-        EVAL["eval.py<br/>exec accuracy"]:::planned
+        EVAL["eval.py + generate.py<br/>exec accuracy"]:::done
         BASE --> SFT --> GRPO
     end
 
@@ -90,7 +90,7 @@ flowchart LR
 | Parsing | `src/sqlagent/parsing.py` | ✅ | `parse_tool_call(text) -> ParseResult(ok, tool, args, strict, n_calls, error)`; lenient find + strict flag; never repairs JSON; first call wins; `extract_final_sql()` | `tests/test_parsing.py` (28) |
 | Result comparison | `src/sqlagent/compare.py` | ✅ | `results_match(gold, pred, ordered)`: multiset rows, order only if gold has **top-level** ORDER BY, floats rounded 4 dp, 6 == 6.0, column reorder allowed (≤8 cols, bounded search) | `tests/test_compare.py` (32) |
 | Rewards | `src/sqlagent/rewards.py` | ✅ | `score(text, db, gold_sql) -> RewardBreakdown(format, executes, match, reason, total)`; max 1.4; gold cached (`lru_cache`); `efficiency_penalty()` for multi-turn | `tests/test_rewards.py` (26, full anti-hacking checklist) + 3 mutation checks |
-| Eval | `eval.py` | ⬜ 4.3 | execution accuracy | – |
+| Eval | `src/sqlagent/eval.py`, `src/sqlagent/generate.py` | ✅ | `evaluate(examples, generate_fn, spider_dir, batch_size, mode)` → records + summary (exec acc, format, parsed, executable, mean reward, s/q, reasons, empty vs non-empty gold); `save_run()`; `make_hf_generator()` greedy fp16 HF wrapper (Kaggle only) | `tests/test_eval.py` (11, fake models incl. oracle on real eval_300) |
 | SFT data + run | `sft_data.py`, `notebooks/02_sft` | ⬜ 5.x | format warm-up | – |
 | GRPO run | `notebooks/03_grpo` | ⬜ 6.x | RL training | – |
 | Export | `notebooks/05_export_gguf` | ⬜ 7.x | 4-bit GGUF | – |
