@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-12 (after Stage 1)._
+_Last updated: 2026-12-12 (after Task 2.2)._
 
 ---
 
@@ -134,4 +134,20 @@ uv run python -m sqlagent.data_prep    # train: 8659 / 146 DBs, dev: 1034 / 20 D
 ---
 
 ## Stage 2 · Safe SQL executor
-_Next: 2.1 write tests for `db.py`._
+
+### 2.1 + 2.2 `db.py`
+`execute_sql(db_path, sql, timeout_s=2.0, max_rows=10_000) -> ExecResult` (frozen dataclass: `ok, rows, columns, truncated, error_type, error, elapsed_s`).
+Layers, in order:
+1. **Gate:** strip leading whitespace/comments (`--`, `/* */`); empty → `empty`; first word not `SELECT`/`WITH` → `not_select`
+2. **Authorizer:** `con.set_authorizer`, allow only `SQLITE_SELECT`, `SQLITE_READ`, `SQLITE_FUNCTION`, `SQLITE_RECURSIVE` → else `forbidden`
+3. **Read-only:** `connect_readonly` (`file:...?mode=ro`); missing file raises `FileNotFoundError` (our bug, not the model's)
+4. **Single statement:** Python's sqlite3 refuses `a; b` → `multiple_statements`
+5. **Timeout:** `set_progress_handler` every 1,000 ops; past deadline → abort → `timeout`
+6. **Size:** `fetchmany(max_rows + 1)` → `truncated`; `setlimit(SQLITE_LIMIT_LENGTH, 10 MB)`
+Any other exception → `sql_error` with SQLite's message. Never raises on bad SQL.
+```bash
+uv run pytest tests/test_db.py -v     # 40 passed
+```
+**Check:** 40 pass; attack `WITH x AS (SELECT 1) DELETE FROM singer` → `forbidden`; with authorizer disabled (scratch copy) → still blocked by read-only.
+
+_Next: 2.3 gold sanity check._

@@ -111,3 +111,15 @@ Updated whenever a new term appears.
 | **Stratified sampling** | Board-paper "chapter-wise weightage": split into groups (strata = databases), sample each group in proportion to its size |
 | **Largest-remainder method** | Fair rounding: floor every share, then give leftover seats to the biggest fractional parts (used for elections too) |
 | **Sampling bias** | A sample that doesn't represent the whole (e.g. first 300 = only 6 DBs) |
+
+## Security terms
+
+| Term | Plain meaning (10th-grade) |
+|---|---|
+| **Defense in depth** | Several independent safety layers, so one failing doesn't cause disaster (exam-hall security) |
+| **Allow-list** | "Only these are allowed"; everything else is denied by default (fails safe) |
+| **Block-list** | "These are forbidden"; everything else is allowed (fails open if you forget something) |
+| **Authorizer** (SQLite) | Our function SQLite calls before each operation, answering OK or DENY |
+| **Progress handler** (SQLite) | Our function SQLite calls every N internal steps; used as a timer to stop slow queries |
+| **CTE** | Common Table Expression: `WITH name AS (...)`, a named temporary result. Can also prefix DELETE/INSERT |
+| **Untrusted input** | Anything you didn't write and can't predict (model-generated SQL) |

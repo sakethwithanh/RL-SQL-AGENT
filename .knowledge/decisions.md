@@ -68,3 +68,9 @@ _Filled in Tasks 5.2 / 6.1 after the official Unsloth notebooks run on Kaggle._
 - **Why stratified (not just random):** DB sizes are very uneven (120 → 4 questions). Proportional quotas per DB (largest remainder, min 1) guarantee every DB appears in its fair share; plain random could under-sample small DBs by luck.
 - **Why committed:** the "sealed exam paper". Even if code or library versions change, every model is scored on these exact 300 rows. A test fails if regeneration ever drifts from the committed file.
 - **Licence:** `eval_300.jsonl` contains Spider content → stays under CC BY-SA 4.0 with attribution (see README).
+
+### 2026-12-12 · Executor: defense in depth, never raise, defaults 2 s / 10,000 rows
+- **Layers:** gate check + SQLite authorizer + read-only connection + single statement + timeout + size limits. Verified by disabling layers one at a time on a scratch copy: each of authorizer / read-only alone blocks a CTE-disguised DELETE.
+- **Why the authorizer, not just a "starts with SELECT" check:** `WITH x AS (SELECT 1) DELETE FROM t` is valid SQLite and starts with WITH.
+- **Never raise:** bad SQL is normal model output; an exception in the reward would kill a multi-hour run. Only our own mistakes (missing DB) raise.
+- **Defaults:** `timeout_s=2.0`, `max_rows=10_000` (scoring). Display to the model (tool `run_sql`) will show far fewer (≈20) rows; that's formatting, Stage 3. Revisit both after 2.3 measures gold query times and result sizes.

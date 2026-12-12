@@ -3,7 +3,7 @@
 Living diagram of the whole system. **Updated after every task.**
 Status: ✅ built · 🚧 in progress · ⬜ planned
 
-_Last updated: 2026-12-12 (after Stage 1)._
+_Last updated: 2026-12-12 (after Task 2.2)._
 
 ## 1. Whole system
 
@@ -21,7 +21,7 @@ flowchart LR
     end
 
     subgraph CORE["Stages 2–3 · Core 💻"]
-        DB["db.py<br/>safe SQL executor"]:::planned
+        DB["db.py<br/>safe SQL executor<br/>6 security layers"]:::done
         PROMPTS["prompts.py + tools.py"]:::planned
         PARSE["parsing.py<br/>text → tool call"]:::planned
         REWARD["rewards.py<br/>format / executes / match"]:::planned
@@ -82,7 +82,7 @@ flowchart LR
 | Schema text | `src/sqlagent/schema.py` | ✅ | DB → compact prompt text (tables, types, primary keys, foreign keys, optional sample rows); read-only | `tests/test_schema.py` (13 tests, incl. all 166 Spider DBs) |
 | Data prep | `src/sqlagent/data_prep.py` → `data/train.jsonl`, `data/dev.jsonl` | ✅ | Spider → clean JSONL rows `{id, db_id, question, gold_sql, schema_text}`; `eval_300.jsonl` = stratified-by-DB sample, seed 42, **committed** | `tests/test_data_prep.py` |
 | SQL normalizer | `src/sqlagent/sql_utils.py` | ✅ | `normalize_sql`: collapse whitespace **outside quotes**, drop trailing `;` | `tests/test_sql_utils.py` (16) + execution check on all 9,693 gold queries |
-| Safe executor | `src/sqlagent/db.py` | ⬜ 2.x | read-only, SELECT-only, timeout, row cap | `tests/test_db.py` |
+| Safe executor | `src/sqlagent/db.py` | ✅ | `execute_sql(db, sql, timeout_s=2, max_rows=10000) -> ExecResult`; 6 layers: gate check, authorizer, read-only, single statement, timeout, size limits; never raises on bad SQL | `tests/test_db.py` (40) + layer-off demo |
 | Tools + prompts | `tools.py`, `prompts.py` | ⬜ 3.1 | tool schemas, system prompt | – |
 | Parsing | `parsing.py` | ⬜ 3.2 | model text → tool call | `tests/test_parsing.py` |
 | Rewards | `rewards.py` | ⬜ 3.3–3.5 | scoring + anti-hacking | `tests/test_rewards.py` |
@@ -110,5 +110,9 @@ Foreign keys:
 - singer_in_concert.concert_ID -> concert.concert_ID
 ```
 **Step 2: prompt → model → tool call** ⬜ (Stage 3)
-**Step 3: run SQL safely** ⬜ (Stage 2)
+**Step 3: run SQL safely** ✅
+```
+execute_sql(db, "SELECT count(*) FROM singer")
+→ ExecResult(ok=True, rows=[(6,)], columns=['count(*)'], truncated=False, error_type=None, elapsed_s≈0.001)
+```
 **Step 4: reward** ⬜ (Stage 3)
