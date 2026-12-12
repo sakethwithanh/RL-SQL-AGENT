@@ -62,3 +62,9 @@ _Filled in Tasks 5.2 / 6.1 after the official Unsloth notebooks run on Kaggle._
 - **How:** `normalize_sql` only touches text outside `'`, `"`, `` ` ``. Proven by executing raw vs normalized for all 9,693 gold queries: **0 result differences**.
 - **Consequence:** `gold_sql` in our JSONL is the normalized form; raw Spider stays untouched in `data/raw/`.
 - **Found:** 3 gold queries error even in raw Spider → investigate in Task 2.3.
+
+### 2026-12-12 · Eval set: 300 dev questions, stratified by database, seed 42, committed
+- **Why not the first 300:** `dev.json` is sorted by DB; the first 300 cover only 6 of 20 DBs, a biased paper.
+- **Why stratified (not just random):** DB sizes are very uneven (120 → 4 questions). Proportional quotas per DB (largest remainder, min 1) guarantee every DB appears in its fair share; plain random could under-sample small DBs by luck.
+- **Why committed:** the "sealed exam paper". Even if code or library versions change, every model is scored on these exact 300 rows. A test fails if regeneration ever drifts from the committed file.
+- **Licence:** `eval_300.jsonl` contains Spider content → stays under CC BY-SA 4.0 with attribution (see README).

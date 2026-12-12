@@ -4,13 +4,14 @@ Output row:
     {"id": "dev_00000", "db_id": "...", "question": "...", "gold_sql": "...", "schema_text": "..."}
 
 Usage:
-    uv run python -m sqlagent.data_prep            # writes data/train.jsonl and data/dev.jsonl
+    uv run python -m sqlagent.data_prep            # writes data/train.jsonl, data/dev.jsonl, data/eval_300.jsonl
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import random
 from pathlib import Path
 
 from sqlagent.schema import schema_text
@@ -23,6 +24,9 @@ SPLIT_FILES = {
     "train": ["train_spider.json", "train_others.json"],
     "dev": ["dev.json"],
 }
+
+EVAL_SIZE = 300
+EVAL_SEED = 42
 
 DEFAULT_SPIDER_DIR = Path("data/raw/spider_data")
 DEFAULT_OUT_DIR = Path("data")
@@ -59,6 +63,40 @@ def build_examples(spider_dir: str | Path, split: str) -> list[dict]:
     return rows
 
 
+def make_eval_subset(rows: list[dict], n: int = EVAL_SIZE, seed: int = EVAL_SEED) -> list[dict]:
+    """Pick n rows, stratified by db_id: each database gets its proportional share
+    (like chapter-wise weightage in a board paper), at least 1 question each if possible.
+    Random within each database, fixed by `seed`. Returned sorted by id.
+    """
+    if n > len(rows):
+        raise ValueError(f"asked for {n} rows but only {len(rows)} available")
+
+    groups: dict[str, list[dict]] = {}
+    for row in rows:
+        groups.setdefault(row["db_id"], []).append(row)
+    dbs = sorted(groups)
+
+    # Largest-remainder method: floor of the exact share, then hand out leftovers
+    # to the databases with the biggest fractional parts.
+    exact = {db: n * len(groups[db]) / len(rows) for db in dbs}
+    quota = {db: int(exact[db]) for db in dbs}
+    if n >= len(dbs):  # guarantee every database appears at least once
+        for db in dbs:
+            quota[db] = max(quota[db], 1)
+    leftover = n - sum(quota.values())
+    by_remainder = sorted(dbs, key=lambda db: (exact[db] - quota[db], db), reverse=True)
+    for db in by_remainder[:max(leftover, 0)]:
+        quota[db] += 1
+    while leftover < 0:  # min-1 bumps overshot: take back from the largest quotas
+        db = max(dbs, key=lambda d: (quota[d], d))
+        quota[db] -= 1
+        leftover += 1
+
+    rng = random.Random(seed)
+    picked = [row for db in dbs for row in rng.sample(groups[db], quota[db])]
+    return sorted(picked, key=lambda r: r["id"])
+
+
 def write_jsonl(path: str | Path, rows: list[dict]) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -84,6 +122,12 @@ def main() -> None:
         write_jsonl(out, rows)
         n_dbs = len({r["db_id"] for r in rows})
         print(f"{split}: {len(rows)} examples, {n_dbs} databases -> {out}")
+        if split == "dev":
+            subset = make_eval_subset(rows)
+            eval_out = args.out_dir / f"eval_{EVAL_SIZE}.jsonl"
+            write_jsonl(eval_out, subset)
+            print(f"eval: {len(subset)} examples, {len({r['db_id'] for r in subset})} databases "
+                  f"(stratified, seed={EVAL_SEED}) -> {eval_out}")
 
 
 if __name__ == "__main__":

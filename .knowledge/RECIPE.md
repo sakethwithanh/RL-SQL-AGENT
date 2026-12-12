@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-12 (after Task 1.4)._
+_Last updated: 2026-12-12 (after Stage 1)._
 
 ---
 
@@ -122,4 +122,16 @@ uv run python -m sqlagent.data_prep    # train: 8659 / 146 DBs, dev: 1034 / 20 D
 **Check:** counts above; `0` gold queries end in `;`; only 6 contain double spaces, all inside quoted strings (real data).
 **Safety check (one-off, done 2026-12-12):** executed every gold query raw vs normalized: 7,676 changed text with **identical results**, 3 errored identically (broken in Spider), **0 different**.
 
-_Next: 1.5 eval_300._
+### 1.5 Eval subset (`eval_300.jsonl`)
+`make_eval_subset(rows, n=300, seed=42)` in `data_prep.py`: **stratified by `db_id`**:
+- each DB's quota = its share of dev × 300 (largest-remainder rounding), minimum 1 per DB
+- random within each DB via `random.Random(42)`, DBs processed in sorted order; output sorted by id
+- `python -m sqlagent.data_prep` also writes `data/eval_300.jsonl`
+- `.gitignore` has `!data/eval_300.jsonl`: the file is **committed** (the sealed paper)
+
+**Check:** 300 rows, all 20 dev DBs, each DB within ±1 of its exact share (`world_1` 35 … `real_estate_properties` 1). `test_committed_eval_300_matches_regeneration` passes. 49 tests total.
+
+---
+
+## Stage 2 · Safe SQL executor
+_Next: 2.1 write tests for `db.py`._

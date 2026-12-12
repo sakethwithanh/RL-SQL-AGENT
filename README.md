@@ -39,3 +39,5 @@ Download: `uv run python -m sqlagent.download` (official Yale release, checksum-
 }
 ```
 `train_others.json` uses databases prepared by Finegan-Dollak et al. (2018) from Restaurants, GeoQuery, Scholar, Academic, IMDB and Yelp; see `data/raw/spider_data/README.txt` for those citations.
+
+`data/eval_300.jsonl` (committed) is a 300-question subset derived from Spider dev and is shared under the same **CC BY-SA 4.0** licence.

@@ -39,7 +39,7 @@ Goal: Spider downloaded, understood, and converted to clean JSONL.
   Done when: tests pass and the output for one DB looks readable.
 - [x] **1.4 Build JSONL** · `data_prep.py` writes `data/train.jsonl` and `data/dev.jsonl`.
   Done when: row counts match Spider and each row has all 5 fields.
-- [ ] **1.5 Eval subset** · seeded random 300 dev examples saved to `data/eval_300.jsonl`.
+- [x] **1.5 Eval subset** · seeded random 300 dev examples saved to `data/eval_300.jsonl`.
   Done when: running twice gives an identical file.
 
 ## Stage 2: Safe SQL executor 💻

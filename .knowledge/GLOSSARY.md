@@ -102,3 +102,12 @@ Updated whenever a new term appears.
 | **State machine** | Code whose behaviour depends on a small remembered state (e.g. "inside quotes?") |
 | **Caching** | Compute once, reuse (each DB schema built once for many questions) |
 | **Stable ID** | An example's name never changes between runs (`train_00042`), so results line up |
+
+## Sampling terms
+
+| Term | Plain meaning (10th-grade) |
+|---|---|
+| **Random seed** | The starting number for "random" choices: same seed, same picks, every time. Makes randomness repeatable |
+| **Stratified sampling** | Board-paper "chapter-wise weightage": split into groups (strata = databases), sample each group in proportion to its size |
+| **Largest-remainder method** | Fair rounding: floor every share, then give leftover seats to the biggest fractional parts (used for elections too) |
+| **Sampling bias** | A sample that doesn't represent the whole (e.g. first 300 = only 6 DBs) |

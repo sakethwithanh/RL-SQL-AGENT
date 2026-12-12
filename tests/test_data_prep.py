@@ -113,3 +113,74 @@ def test_real_train_and_dev_databases_do_not_overlap():
     train_dbs = {r["db_id"] for r in build_examples(SPIDER_DIR, "train")}
     dev_dbs = {r["db_id"] for r in build_examples(SPIDER_DIR, "dev")}
     assert train_dbs and dev_dbs and not (train_dbs & dev_dbs)
+
+
+# ---- eval subset (Task 1.5) ----
+
+from collections import Counter  # noqa: E402
+
+from sqlagent.data_prep import make_eval_subset  # noqa: E402
+
+
+def _fake_rows():
+    # 3 databases with uneven sizes: 60 / 30 / 10 questions
+    rows = []
+    for db, n in [("big", 60), ("mid", 30), ("small", 10)]:
+        for _ in range(n):
+            rows.append({"id": f"dev_{len(rows):05d}", "db_id": db})  # unique, increasing ids
+    return rows
+
+
+def test_subset_has_requested_size_and_no_duplicates():
+    sub = make_eval_subset(_fake_rows(), n=20, seed=0)
+    assert len(sub) == 20
+    assert len({r["id"] for r in sub}) == 20
+
+
+def test_subset_is_part_of_input_and_sorted_by_id():
+    rows = _fake_rows()
+    sub = make_eval_subset(rows, n=20, seed=0)
+    assert all(r in rows for r in sub)
+    assert [r["id"] for r in sub] == sorted(r["id"] for r in sub)
+
+
+def test_subset_is_proportional_per_database():
+    counts = Counter(r["db_id"] for r in make_eval_subset(_fake_rows(), n=20, seed=0))
+    assert counts == {"big": 12, "mid": 6, "small": 2}  # 60% / 30% / 10% of 20
+
+
+def test_same_seed_same_subset_different_seed_different_subset():
+    rows = _fake_rows()
+    a = [r["id"] for r in make_eval_subset(rows, n=20, seed=42)]
+    b = [r["id"] for r in make_eval_subset(rows, n=20, seed=42)]
+    c = [r["id"] for r in make_eval_subset(rows, n=20, seed=7)]
+    assert a == b
+    assert a != c
+
+
+def test_every_database_gets_at_least_one_question():
+    rows = _fake_rows() + [{"id": "dev_99999", "db_id": "tiny"}]  # 1 of 101 questions
+    counts = Counter(r["db_id"] for r in make_eval_subset(rows, n=10, seed=0))
+    assert counts["tiny"] == 1
+    assert sum(counts.values()) == 10
+
+
+def test_subset_larger_than_data_rejected():
+    with pytest.raises(ValueError):
+        make_eval_subset(_fake_rows(), n=101, seed=0)
+
+
+@needs_spider
+def test_real_eval_300_covers_all_dev_databases():
+    sub = make_eval_subset(build_examples(SPIDER_DIR, "dev"), n=300, seed=42)
+    assert len(sub) == 300
+    assert len({r["db_id"] for r in sub}) == 20
+
+
+EVAL_FILE = Path("data/eval_300.jsonl")
+
+
+@pytest.mark.skipif(not (SPIDER_DIR.exists() and EVAL_FILE.exists()), reason="needs Spider + committed eval file")
+def test_committed_eval_300_matches_regeneration():
+    """The 'sealed paper' on disk must equal what the code produces; guards against silent drift."""
+    assert read_jsonl(EVAL_FILE) == make_eval_subset(build_examples(SPIDER_DIR, "dev"), n=300, seed=42)
