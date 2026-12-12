@@ -151,3 +151,7 @@ Checked on the Hugging Face API (licence tags) + web research.
 - **Model-agnostic examiner:** `eval.py` only sees a `generate_fn`, so it's tested on the laptop with fake models (incl. a perfect oracle on the real eval_300 = 100%).
 - **Reported per run:** execution accuracy (headline), strict format %, parsed %, executable %, mean reward, seconds/question (batched throughput, not single-request latency), reason counts, and accuracy on **empty-gold (13)** vs **non-empty-gold (287)** questions separately.
 - **Run artifacts:** `runs/<YYYYMMDD-phase-name>/records.jsonl` + `summary.json` (with config: model id, decoding, dtype, batch size, git commit, library versions), uploaded to the private HF dataset repo `<user>/rl-sql-runs`.
+
+### 2026-12-12 · Notebook gotcha: in-kernel import after `pip install -e .`
+- `!python -m sqlagent...` worked but `from sqlagent import ...` in a cell failed (`ModuleNotFoundError`): the Jupyter kernel computed `sys.path` at startup, before the editable install added its `.pth` entry; `!` commands start fresh processes and see it.
+- **Fix:** setup cell does `sys.path.insert(0, '/kaggle/working/RL-SQL-AGENT/src')` + `importlib.invalidate_caches()` and imports `sqlagent` as a check. Apply to every notebook that imports in-kernel.
