@@ -177,3 +177,14 @@ Updated whenever a new term appears.
 | **Tensor cores** | – | Special GPU circuits that do matrix maths very fast, but only for supported number formats |
 | **Emulation** | – | Doing in software what the hardware can't do natively: works, but slowly |
 | **Environment drift** | – | The machine you run on changes over time (Kaggle 3.11 → 3.13); pin and re-verify |
+
+## Model types
+
+| Term | Plain meaning (10th-grade) |
+|---|---|
+| **Pretraining** | Stage 1: read trillions of words, learn to predict the next word. Costs millions of dollars; done by Qwen/Meta/etc. |
+| **Base model** | Result of pretraining only: knows a lot, but just *continues text*; doesn't reliably follow instructions (e.g. `Qwen3-1.7B-Base`) |
+| **Post-training** | Stage 2: SFT on instruction→answer examples + RL for helpfulness. Turns a base model into an assistant |
+| **Instruct / chat model** | Base model + post-training: answers questions, follows formats (e.g. `Qwen2.5-Coder-1.5B-Instruct`, `Qwen3-4B-Instruct-2507`). Note: `Qwen3-1.7B` (no suffix) is already post-trained |
+| **Fine-tuning** | Further training of an already-trained model for a specific job: what we do (stage 3: our SQL task) |
+| **Checkpoint** | A saved copy of a model's weights at some point in training |
