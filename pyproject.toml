@@ -3,7 +3,7 @@ name = "sqlagent"
 version = "0.1.0"
 description = "Small text-to-SQL agent trained with SFT + GRPO using execution-based (verifiable) rewards"
 readme = "README.md"
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.11,<3.14"
 # Core deps stay empty for now: db / rewards / parsing use only the standard library.
 # Heavy GPU libraries (unsloth, trl, ...) are added later as an optional "train" extra,
 # so the laptop install stays small.

@@ -34,7 +34,7 @@ Then evaluate it honestly against the base model and an API model, export it, an
 
 ## 3. Tech stack
 
-- **Python 3.11**, `uv` + `pyproject.toml`
+- **Python 3.13** (matches Kaggle as of Dec 2026; package supports 3.11–3.13), `uv` + `pyproject.toml`
 - **Unsloth** (SFT + GRPO, memory-efficient on T4) and **TRL** (`SFTTrainer`, `GRPOTrainer`)
 - **sqlite3** (stdlib) for execution
 - **LangGraph** for the inference-time agent loop

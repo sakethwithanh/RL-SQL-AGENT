@@ -132,3 +132,9 @@ Checked on the Hugging Face API (licence tags) + web research.
 - **Reference numbers (community, not controlled; different prompts/subsets):** Qwen2.5-Coder-1.5B + GRPO with execution reward on Spider dev: 62.2 → 70.2 (github.com/LL333111/rl-text2sql); QLoRA SFT on one T4: 68.5 → 74.1 (github.com/sgupta005/sqlsmith). Specialised small-model papers reach ~79–85% on Spider with heavier methods (SLM-SQL, FINER-SQL).
 - **Risk noted:** Reward-SQL (arXiv 2505.04671) observed reward hacking and volatile training with GRPO on Qwen2.5-Coder-1.5B-Instruct. Covered by our anti-hacking tests + rollout reading.
 - **Plan:** Task 4.4 scores all three candidates on eval_300 (inference only, cheap). Pick the GRPO base from measured numbers, not reputation.
+
+### 2026-12-12 · Python 3.13 (Kaggle moved)
+- First Kaggle run failed: `Package 'sqlagent' requires a different Python: 3.13.16 not in '<3.13,>=3.11'`. Kaggle's image is now **Python 3.13**.
+- **Fix:** `requires-python = ">=3.11,<3.14"`; local `.python-version` → `3.13` so laptop == Kaggle. All 201 tests pass on 3.13 and 3.11.
+- Notebook cell 2 now `%cd /kaggle/working` before `rm -rf` + clone, so re-running it works.
+- **Lesson:** environments drift; pin and verify (the "Hello Kaggle" notebook exists exactly to catch this before training).

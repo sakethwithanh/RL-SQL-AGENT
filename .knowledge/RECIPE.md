@@ -33,14 +33,14 @@ Create `.gitignore` blocking: `.env`, `data/raw/`, `*.sqlite`, `*.db`, `checkpoi
 **Check:** `touch .env && git status --ignored` shows `.env` under ignored.
 
 ### 0.2 Python project
-- `.python-version` contains `3.11`
-- `pyproject.toml`: name `sqlagent`, `requires-python = ">=3.11,<3.13"`, no runtime deps, dev group `pytest>=8`, hatchling build with `packages = ["src/sqlagent"]`
+- `.python-version` contains `3.13` (matches Kaggle, Dec 2026)
+- `pyproject.toml`: name `sqlagent`, `requires-python = ">=3.11,<3.14"`, no runtime deps, dev group `pytest>=8`, hatchling build with `packages = ["src/sqlagent"]`
 - `src/sqlagent/__init__.py` with `__version__ = "0.1.0"`
 ```bash
 uv sync
 uv run python -c "import sqlagent; print(sqlagent.__version__)"
 ```
-**Check:** prints `0.1.0`, Python is 3.11.x.
+**Check:** prints `0.1.0`, Python is 3.13.x.
 
 ### 0.3 Tests
 - `[tool.pytest.ini_options]` in `pyproject.toml`: `testpaths = ["tests"]`

@@ -22,7 +22,7 @@ Learned in Stage 0 (Tasks 0.1–0.4).
 | `uv add <pkg>` | add a dependency |
 | `uv add --dev <pkg>` | add a dev-only tool (e.g. pytest) |
 
-**Why Python 3.11?** It matches Kaggle. Code that works locally then works there.
+**Why Python 3.13?** It matches Kaggle (Kaggle moved from 3.11 to 3.13 by Dec 2026; we found out when the first Kaggle install failed). Code that works locally then works there. Lesson: environments drift, so re-check them.
 
 ## `src/` layout
 ```
