@@ -30,3 +30,11 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
 - **What happened / notes:**
 - **Sample outputs worth noting:**
 -->
+
+### 20261212-phase1-gold-selfcheck
+- **Model:** none (answer key scored against itself, validates the reward)
+- **Stage:** Phase 1 validation (Task 3.5)
+- **Data:** train 8,650 / dev 1,032 / eval_300 300 (known-bad golds from Task 2.3 skipped: 9 train, 2 dev)
+- **Metrics:** full marks (1.4) on **100.00%** of every split
+- **Wall time:** ~8.5 s on laptop CPU (≈0.7 ms per score)
+- **Notes:** the PLAN target was ≥ 99% on eval_300.

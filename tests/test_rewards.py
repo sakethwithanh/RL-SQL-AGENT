@@ -176,3 +176,21 @@ def test_gold_is_executed_once_and_cached(db):
 @pytest.mark.parametrize("turns, expected", [(1, 0.0), (3, 0.0), (4, -0.05), (6, -0.15)])
 def test_efficiency_penalty(turns, expected):
     assert efficiency_penalty(turns, free_turns=3, per_turn=0.05) == pytest.approx(expected)
+
+
+# ---------- Task 3.5: the answer key must score full marks against itself ----------
+
+EVAL_FILE = Path("data/eval_300.jsonl")
+SPIDER_DIR = Path("data/raw/spider_data")
+
+
+@pytest.mark.skipif(not (EVAL_FILE.exists() and SPIDER_DIR.exists()), reason="needs Spider + eval_300")
+def test_gold_scores_full_marks_on_eval_300():
+    from sqlagent.data_prep import db_path, read_jsonl
+
+    failures = []
+    for ex in read_jsonl(EVAL_FILE):
+        r = score(call(ex["gold_sql"]), db_path(SPIDER_DIR, ex["db_id"]), ex["gold_sql"])
+        if r.total != pytest.approx(FULL):
+            failures.append((ex["id"], r.reason))
+    assert failures == []

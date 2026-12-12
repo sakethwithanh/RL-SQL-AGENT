@@ -63,7 +63,7 @@ Goal: a scoring system that is correct and hard to cheat.
   Done when: tests pass.
 - [x] **3.4 Reward functions** · format / executes / match (+ efficiency stub), with anti-hacking tests.
   Done when: every checklist item in PLAN §7 has a passing test.
-- [ ] **3.5 Validate on gold** · gold SQL scored against itself on eval_300.
+- [x] **3.5 Validate on gold** · gold SQL scored against itself on eval_300.
   Done when: ≥ 99% score 1.0, and the failures are explained.
 
 ## Stage 4: Kaggle + baseline ☁️

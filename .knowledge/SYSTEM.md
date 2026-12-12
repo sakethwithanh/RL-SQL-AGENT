@@ -3,7 +3,7 @@
 Living diagram of the whole system. **Updated after every task.**
 Status: ✅ built · 🚧 in progress · ⬜ planned
 
-_Last updated: 2026-12-12 (after Task 3.4)._
+_Last updated: 2026-12-12 (after Stage 3)._
 
 ## 1. Whole system
 

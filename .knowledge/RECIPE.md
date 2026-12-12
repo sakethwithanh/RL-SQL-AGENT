@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-12 (after Task 3.4)._
+_Last updated: 2026-12-12 (after Stage 3)._
 
 ---
 
@@ -210,4 +210,11 @@ uv run pytest tests/test_rewards.py -v    # 26 passed
 ```
 **Check:** 200 tests total. Mutation check: (format for non-strict), (format on timeout), (ignore ORDER BY) each make ≥1 test fail.
 
-_Next: 3.5 validate on gold._
+### 3.5 Validate on gold
+`test_gold_scores_full_marks_on_eval_300` (in `tests/test_rewards.py`): every eval_300 gold, wrapped as a strict `final_answer` call, must score 1.4 against itself.
+**Check (2026-12-12):** full marks on **100%** of train (8,650 scored; 9 known-bad golds skipped), dev (1,032; 2 skipped), eval_300 (300/300). ≈0.7 ms per score. 201 tests total.
+
+---
+
+## Stage 4 · Kaggle + baseline
+_Next: 4.1 hello Kaggle._
