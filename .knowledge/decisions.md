@@ -175,3 +175,8 @@ Checked on the Hugging Face API (licence tags) + web research.
 - **Validation:** human audit of ~100 suspects + ~50 random controls → precision of the flag and a rough base error rate. Labels: `gold_wrong`, `model_wrong`, `ambiguous`, `both_ok`.
 - **Ablation:** GRPO on full pool vs pool minus flagged (or minus human-confirmed), same budget/seed, scored on eval_300.
 - **Claim discipline:** "as far as I could find, Spider train had not been audited"; report precision and failures honestly.
+
+### 2026-12-12 · Audit detector refinements after a dry run on eval_300 (Task A.2)
+- Dry run with the 3 baseline runs on eval_300: **36/300 suspects**. Hand-reading the top 6: only **1** was a clear gold error (stadium "maximum capacity and the average" → gold returns one row's `average` column). The rest were **shared model mistakes** (missing JOIN → count 0; `'French'` vs data value `'France'`; extra JOINs creating duplicates) or ambiguity (DISTINCT).
+- **Cause, correlated errors:** all 3 voters are Qwen models trained on similar data, so they fail the same way. Plan a **4th voter from a different family** (A.2b).
+- **Difference type** added to each suspect: `degenerate` (empty / single 0 / NULL: 15 of 36), `duplicates_only` (5), `different_columns` (5), `subset`/`superset` (3), `other` (8). Human audit prioritises `other` → `subset/superset` → the rest. This both raises expected precision and gives the error typology for the write-up.
