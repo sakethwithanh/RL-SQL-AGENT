@@ -13,6 +13,7 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
 | 20261212-baseline-qwen2.5-coder-1.5b | Qwen/Qwen2.5-Coder-1.5B-Instruct | baseline | 46.3% | 0.0% | 66.7% | 0.46 s/q | 279/300 replies fenced; 85 "no such column" |
 | 20261212-baseline-qwen3-1.7b-nothink | Qwen/Qwen3-1.7B (thinking off) | baseline | 54.7% | 90.3% | 86.7% | 0.37 s/q | 6 broken-JSON replies; mostly wrong results |
 | 20261212-baseline-qwen3-4b-2507 | Qwen/Qwen3-4B-Instruct-2507 | baseline | 72.0% | 100.0% | 92.3% | 0.84 s/q | 15 SQL ending in "." |
+| 20261212-sft-qwen3-1.7b | Qwen/Qwen3-1.7B + LoRA SFT | SFT | 56.7% | 100.0% | 83.3% | 0.31 s/q | format fixed; "no such column" 25→48 |
 
 ---
 
@@ -78,3 +79,11 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
 - Qwen/Qwen3-1.7B, 4-bit QLoRA via Unsloth 2026.12.8, LoRA r16 α32 all proj, lr 2e-4, batch 4×4, **10 steps** (160 examples), fp16, T4.
 - Loss 1.46 → 0.46 (min 0.35 at step 9). 0.7 min train, peak GPU 8.9 GB. Trainable 17.4M / 1.74B (1.00%).
 - Eval on first **20** eval_300 questions: exec acc 55.0% · strict format 95.0% · executable 85.0% · {match 11, wrong_result 6, sql_error 2, unparseable 1}. n=20 → too small to compare; purpose was pipeline proof only.
+
+### 20261212-sft-qwen3-1.7b (Task 5.4)
+- **Recipe:** Qwen/Qwen3-1.7B, 4-bit QLoRA (Unsloth 2026.12.8), LoRA r16 α32 dropout 0 on q/k/v/o/gate/up/down, lr 2e-4 linear, warmup 5%, batch 4 × grad-accum 4 = 16, **1 epoch = 125 steps** on `data/sft_train.jsonl` (2,000), completion-only loss, fp16, max_len 2048, seed 3407. Code commit 0ff1b58. Adapter: private `sakethwithanH/rl-sql-qwen3-1.7b-sft` (with `train_config.json`).
+- **Loss:** 1.24 (step 5) → ~0.14 (last 3 logs).
+- **eval_300 (greedy):** exec acc **56.7%** (170/300) · strict format **100.0%** · parsed 100% · executable 83.3% · mean reward 0.933 · 0.31 s/q. Empty-gold acc 53.8% (n=13; baseline 92.3%) · non-empty 56.8% (baseline 53.0%).
+- **vs baseline (54.7%, 164/300):** +6 questions net, but **45 fixed, 39 broken**. McNemar (45 vs 39): χ² ≈ 0.30, p ≈ 0.58 → **accuracy change not significant**. Format change is real (90.3% → 100%, 6 unparseable → 0).
+- **Error shift:** "no such column" **25 → 48**; "misuse of aggregate" 7 → 2. SFT copied Spider's *style* (T1/T2 aliases, snake_case guesses like `pet_type` for `PetType`) without improving schema grounding → more invented columns. Executable 86.7% → 83.3%.
+- **Takeaway:** SFT did its job (format) and nothing more. Grounding errors are exactly what the execution reward penalises → GRPO's job.

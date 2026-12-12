@@ -88,7 +88,7 @@ Goal: model reliably outputs the correct tool-call format.
   Done when: it finishes on Kaggle T4, and versions are noted in `decisions.md`.
 - [x] **5.3 Short SFT run** · ~50 steps, checkpoint pushed to HF Hub (private).
   Done when: the checkpoint is visible on HF and resume-from-Hub works.
-- [ ] **5.4 Full SFT run + eval** · on eval_300.
+- [x] **5.4 Full SFT run + eval** · on eval_300.
   Done when: format validity ≥ 95%, and numbers are in `results.md`.
 - [ ] **5.5 Post #2** 📝
 
