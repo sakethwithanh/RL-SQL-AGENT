@@ -95,10 +95,10 @@ Goal: model reliably outputs the correct tool-call format.
 ## Stage A: Audit Spider train (our contribution) ☁️💻📝
 Goal: find wrong gold answers in the GRPO pool, measure how reliable the detection is, publish the list, and test whether cleaning helps GRPO.
 
-- [ ] **A.1 Cross-model predictions** ☁️ · 3 untrained models answer all 5,413 GRPO-pool questions (greedy), results to HF Hub.
+- [x] **A.1 Cross-model predictions** ☁️ · 3 untrained models answer all 5,413 GRPO-pool questions (greedy), results to HF Hub.
   Done when: 3 runs uploaded (`<date>-audit-<model>`).
-- [ ] **A.2 Flag suspects** 💻 · `audit.py`: per question compare gold vs each model's result; flag when ≥2 models agree with each other but not with gold; label difference type (`other / subset / superset / different_columns / duplicates_only / degenerate`); rank likely-real errors first.
-  Done when: flag list saved + counts by type; tests pass. (Code + tests done; dry run on eval_300 done; waiting for A.1 data.)
+- [x] **A.2 Flag suspects** 💻 · `audit.py`: per question compare gold vs each model's result; flag when ≥2 models agree with each other but not with gold; label difference type (`other / subset / superset / different_columns / duplicates_only / degenerate`); rank likely-real errors first.
+  Done when: flag list saved + counts by type; tests pass. Done 2026-12-12 with 3 voters: 612 suspects (98 strong). Re-run after A.2b adds the 4th voter.
 - [ ] **A.2b 4th, non-Qwen voter** ☁️ · all 3 voters are Qwen (correlated errors). Add a different-family model (e.g. Phi-4-mini / SmolLM3; check licence + T4 fit) to A.1.
 - [ ] **A.3 Audit tool + human labels** 💻📝 · simple local page: question, schema, gold SQL + result, model SQL + result → label `gold_wrong / model_wrong / ambiguous / both_ok`. You label ~100 flagged + ~50 random controls.
   Done when: labels saved.

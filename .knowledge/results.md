@@ -58,3 +58,18 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
   - Qwen3-1.7B: a few malformed JSON replies (stray `"}` / `]`) → 0 total by design; errors mostly *wrong results* (valid SQL, wrong logic).
   - Qwen3-4B: clean format; 15 SQL errors are **a trailing "." after the query** (`... = 'Alton'.`), not our bug; wrong results are subtle (extra columns, DESC vs ASC, COUNT instead of id).
 - **Comparison to public numbers:** community repos report ~62% for Qwen2.5-Coder-1.5B on Spider dev with different prompts; our strict JSON tool-call format is harder for it.
+
+### 20261212-audit-* (Stage A.1, 3 runs, notebook A1_audit_predictions)
+- **Data:** `data/grpo_pool.jsonl` (5,413 Spider train questions), single-turn, greedy, max_new_tokens 256, fp16, one T4. Interactive session (~3.5 h).
+- **Per model (pool):**
+
+| Model | Exec acc | Strict format | Executable | s/question |
+|---|---|---|---|---|
+| Qwen3-1.7B (no-think) | 55.4% | 90.0% | — | 0.44 |
+| Qwen2.5-Coder-1.5B | 48.1% | 0.0% | 68.1% | 0.56 |
+| Qwen3-4B-Instruct-2507 | 72.7% | 99.8% | 94.1% | 1.00 |
+
+  Pool accuracy tracks the eval_300 baseline (54.7 / 46.3 / 72.0), so eval_300 is representative.
+- **Audit (3 voters, `python -m sqlagent.audit`):** gold_supported 4,307 · no_consensus 494 · contested 184 · medium 330 · **strong 98**. Suspects 612 (11.3%), 158 with empty consensus.
+  - strong by type: degenerate 42 · other 29 · different_columns 13 · subset 7 · duplicates_only 5 · superset 2.
+- **Quick read of 8 strong/other suspects:** ~5 look like real gold errors (JOIN on `genre_id` instead of `album_id` ×2, aggregate without GROUP BY ×2, wrong table for "registered"); 1 ambiguous (extra `billing_country = "USA"` filter); 1 gold likely right ("highest rank" = `min(rank)`); 1 unclear. Not a measurement — A.3 hand-labelling gives the real precision.
