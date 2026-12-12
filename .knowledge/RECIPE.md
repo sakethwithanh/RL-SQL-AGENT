@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-12 (after Stage 4)._
+_Last updated: 2026-12-12 (after Task 5.1)._
 
 ---
 
@@ -247,4 +247,16 @@ curl -s -L -H "Authorization: Bearer $HF_TOKEN" -o <path> "https://huggingface.c
 ---
 
 ## Stage 5 · SFT
-_Next: 5.1 SFT data._
+
+### 5.1 SFT data
+`src/sqlagent/sft_data.py`:
+- `assistant_reply(sql)` = `json.dumps({"tool": "final_answer", "args": {"sql": sql}})` (strict format, no fences)
+- `to_sft_example(row)` = `build_messages(row, "single")` + assistant reply → `{id, db_id, messages}`
+- `build_splits(rows, profile, n_sft=2000, seed=7)`: drop broken golds; SFT = `make_eval_subset(usable, 2000, 7)` (stratified by DB); GRPO pool = remaining usable rows with `0 < n_rows ≤ 10,000`, not truncated
+```bash
+uv run python -m sqlagent.gold_check   # if data/gold_profile.jsonl is missing
+uv run python -m sqlagent.sft_data     # SFT 2000 / 146 DBs (~419 tokens median, ~1,975 max); GRPO 5,413 / 146 DBs
+```
+**Check:** `tests/test_sft_data.py` 8 passed (incl. first 200 SFT answers score 1.4). 220 tests total.
+
+_Next: 5.2 run the official Unsloth SFT notebook unchanged on Kaggle._

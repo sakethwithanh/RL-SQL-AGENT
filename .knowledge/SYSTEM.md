@@ -3,7 +3,7 @@
 Living diagram of the whole system. **Updated after every task.**
 Status: ✅ built · 🚧 in progress · ⬜ planned
 
-_Last updated: 2026-12-12 (after Stage 4)._
+_Last updated: 2026-12-12 (after Task 5.1)._
 
 ## 1. Whole system
 
@@ -91,7 +91,8 @@ flowchart LR
 | Result comparison | `src/sqlagent/compare.py` | ✅ | `results_match(gold, pred, ordered)`: multiset rows, order only if gold has **top-level** ORDER BY, floats rounded 4 dp, 6 == 6.0, column reorder allowed (≤8 cols, bounded search) | `tests/test_compare.py` (32) |
 | Rewards | `src/sqlagent/rewards.py` | ✅ | `score(text, db, gold_sql) -> RewardBreakdown(format, executes, match, reason, total)`; max 1.4; gold cached (`lru_cache`); `efficiency_penalty()` for multi-turn | `tests/test_rewards.py` (26, full anti-hacking checklist) + 3 mutation checks |
 | Eval | `src/sqlagent/eval.py`, `src/sqlagent/generate.py` | ✅ | `evaluate(examples, generate_fn, spider_dir, batch_size, mode)` → records + summary (exec acc, format, parsed, executable, mean reward, s/q, reasons, empty vs non-empty gold); `save_run()`; `make_hf_generator()` greedy fp16 HF wrapper (Kaggle only) | `tests/test_eval.py` (11, fake models incl. oracle on real eval_300) |
-| SFT data + run | `sft_data.py`, `notebooks/02_sft` | ⬜ 5.x | format warm-up | – |
+| SFT data | `src/sqlagent/sft_data.py` → `data/sft_train.jsonl`, `data/grpo_pool.jsonl` | ✅ | 2,000 SFT conversations (stratified, seed 7, all 146 DBs) + **disjoint** GRPO pool of 5,413 (no broken/empty/huge golds) | `tests/test_sft_data.py` (8) |
+| SFT run | `notebooks/02_sft` | ⬜ 5.2–5.4 | format warm-up on Qwen3-1.7B | – |
 | GRPO run | `notebooks/03_grpo` | ⬜ 6.x | RL training | – |
 | Export | `notebooks/05_export_gguf` | ⬜ 7.x | 4-bit GGUF | – |
 | Demo | `app/` | ⬜ 8.x | LangGraph agent + Gradio | – |

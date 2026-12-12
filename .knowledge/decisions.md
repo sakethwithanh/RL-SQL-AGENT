@@ -163,3 +163,8 @@ Checked on the Hugging Face API (licence tags) + web research.
 - **Drop Qwen2.5-Coder-1.5B:** worst on every metric under our prompt/format (the "specialist came last" finding).
 - Qwen3-1.7B is a hybrid thinking model: always use `enable_thinking=False` in the chat template (training and eval) to match the no-reasoning decision.
 - **Not repairing model output:** the 4B's trailing "." is left as a model error; SFT should remove the habit.
+
+### 2026-12-12 · SFT set vs GRPO pool (Task 5.1)
+- **SFT: 2,000 examples**, stratified by database (seed 7), all 146 train DBs. Assistant turn = strict JSON `final_answer` with the (normalized) gold SQL. Keeps empty-gold questions (the SQL is still right to imitate).
+- **GRPO pool: 5,413** remaining questions: **disjoint from SFT** (memorised questions would give 8 identical correct answers → zero advantage), and only golds with 1–10,000 rows (no broken / empty / huge).
+- **Why only 2,000 for SFT:** SFT's job is format; heavy SFT makes the policy overconfident (low entropy), leaving GRPO little variety to learn from. Light warm-up, then practice.

@@ -82,7 +82,7 @@ Goal: prove the Kaggle pipeline works and measure the untrained model.
 ## Stage 5: SFT warm-up ☁️
 Goal: model reliably outputs the correct tool-call format.
 
-- [ ] **5.1 SFT data** · `sft_data.py` builds about 2k chat examples; inspect 5 by eye.
+- [x] **5.1 SFT data** · `sft_data.py` builds about 2k chat examples; inspect 5 by eye.
   Done when: the JSONL exists and the examples look right.
 - [ ] **5.2 Run the official Unsloth SFT notebook unchanged** 📝 · learn the environment and pin versions.
   Done when: it finishes on Kaggle T4, and versions are noted in `decisions.md`.
