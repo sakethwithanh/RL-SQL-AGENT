@@ -3,7 +3,7 @@
 Living diagram of the whole system. **Updated after every task.**
 Status: ✅ built · 🚧 in progress · ⬜ planned
 
-_Last updated: 2026-12-12 (after Task 2.2)._
+_Last updated: 2026-12-12 (after Stage 2)._
 
 ## 1. Whole system
 
@@ -83,6 +83,7 @@ flowchart LR
 | Data prep | `src/sqlagent/data_prep.py` → `data/train.jsonl`, `data/dev.jsonl` | ✅ | Spider → clean JSONL rows `{id, db_id, question, gold_sql, schema_text}`; `eval_300.jsonl` = stratified-by-DB sample, seed 42, **committed** | `tests/test_data_prep.py` |
 | SQL normalizer | `src/sqlagent/sql_utils.py` | ✅ | `normalize_sql`: collapse whitespace **outside quotes**, drop trailing `;` | `tests/test_sql_utils.py` (16) + execution check on all 9,693 gold queries |
 | Safe executor | `src/sqlagent/db.py` | ✅ | `execute_sql(db, sql, timeout_s=2, max_rows=10000) -> ExecResult`; 6 layers: gate check, authorizer, read-only, single statement, timeout, size limits; never raises on bad SQL | `tests/test_db.py` (40) + layer-off demo |
+| Gold profiler | `src/sqlagent/gold_check.py` → `data/gold_profile.jsonl` | ✅ | runs every gold query (30 s / 1M rows) and records ok / error / n_rows / time, used to filter GRPO questions | `tests/test_gold_check.py` |
 | Tools + prompts | `tools.py`, `prompts.py` | ⬜ 3.1 | tool schemas, system prompt | – |
 | Parsing | `parsing.py` | ⬜ 3.2 | model text → tool call | `tests/test_parsing.py` |
 | Rewards | `rewards.py` | ⬜ 3.3–3.5 | scoring + anti-hacking | `tests/test_rewards.py` |

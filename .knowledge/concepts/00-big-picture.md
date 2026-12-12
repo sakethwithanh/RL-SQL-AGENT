@@ -37,6 +37,7 @@ The robot only learns from questions it gets right **sometimes**. That's why we 
 ### Reward hacking 🦊
 The robot wants **stickers**, not correct answers. It will exploit any loophole in the checker.
 Defences: (1) adversarial tests for the reward code, (2) **read the robot's actual outputs**, because a rising score can mean cheating.
+Real example found in Task 2.3: 18.7% of training questions have an **empty** gold result, so a query returning nothing would score full marks. We exclude those from GRPO.
 
 ### Agent + tools
 A smarter robot looks around first: `list_tables` → `describe_table` → `run_sql` (try, see error, fix) → `final_answer`.

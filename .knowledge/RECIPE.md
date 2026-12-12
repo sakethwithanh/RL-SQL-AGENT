@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-12 (after Task 2.2)._
+_Last updated: 2026-12-12 (after Stage 2)._
 
 ---
 
@@ -150,4 +150,21 @@ uv run pytest tests/test_db.py -v     # 40 passed
 ```
 **Check:** 40 pass; attack `WITH x AS (SELECT 1) DELETE FROM singer` → `forbidden`; with authorizer disabled (scratch copy) → still blocked by read-only.
 
-_Next: 2.3 gold sanity check._
+### 2.3 Gold sanity check
+- Fix found here: `connect_readonly` sets `con.text_factory = lambda b: b.decode("utf-8", errors="replace")` (invalid UTF-8 in `wta_1` names crashed reads). Regression test `test_invalid_utf8_text_is_replaced_not_crashing`.
+- `src/sqlagent/gold_check.py`: `profile_gold(rows, spider_dir)` runs each gold query with `timeout_s=30`, `max_rows=1_000_000`; `summarize()` gives counts + percentiles.
+```bash
+uv run python -m sqlagent.gold_check     # ~6 s; writes data/gold_profile.jsonl (9,693 rows, git-ignored)
+```
+**Check (2026-12-12):**
+| | train | dev | eval_300 |
+|---|---|---|---|
+| broken gold | 3 (`train_03153`, `train_04513`, `train_04514`) | 0 | 0 |
+| max time | 0.44 s | 0.25 s | 0.25 s |
+| > 10,000 rows | 6 | 2 | 0 |
+| empty result | 1,616 | 49 | 13 |
+
+---
+
+## Stage 3 · Parsing + rewards
+_Next: 3.1 tools + prompts._

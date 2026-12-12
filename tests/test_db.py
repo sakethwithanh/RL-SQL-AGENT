@@ -187,3 +187,17 @@ def test_missing_database_raises(tmp_path):
 def test_real_concert_singer():
     r = execute_sql(SPIDER_DB_DIR / "concert_singer" / "concert_singer.sqlite", "SELECT count(*) FROM singer")
     assert r.ok and r.rows == [(6,)]
+
+
+# ---------- found by Task 2.3 on real data (wta_1) ----------
+
+def test_invalid_utf8_text_is_replaced_not_crashing(tmp_path):
+    path = tmp_path / "bad_text.sqlite"
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE p (name TEXT)")
+    con.execute("INSERT INTO p VALUES (CAST(x'416cff42' AS TEXT))")  # 'Al' + invalid byte + 'B'
+    con.commit()
+    con.close()
+    r = execute_sql(path, "SELECT name FROM p")
+    assert r.ok
+    assert r.rows == [("Al�B",)]  # U+FFFD replacement character, same every time

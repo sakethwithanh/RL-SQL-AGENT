@@ -74,3 +74,14 @@ _Filled in Tasks 5.2 / 6.1 after the official Unsloth notebooks run on Kaggle._
 - **Why the authorizer, not just a "starts with SELECT" check:** `WITH x AS (SELECT 1) DELETE FROM t` is valid SQLite and starts with WITH.
 - **Never raise:** bad SQL is normal model output; an exception in the reward would kill a multi-hour run. Only our own mistakes (missing DB) raise.
 - **Defaults:** `timeout_s=2.0`, `max_rows=10_000` (scoring). Display to the model (tool `run_sql`) will show far fewer (≈20) rows; that's formatting, Stage 3. Revisit both after 2.3 measures gold query times and result sizes.
+
+### 2026-12-12 · Gold profile findings → filtering rules
+Measured by `python -m sqlagent.gold_check` (all 9,693 gold queries, 30 s / 1M-row limits).
+- **Timeout stays 2 s:** slowest gold is 0.44 s (4.5× margin).
+- **Invalid UTF-8 in data** (`wta_1`): reads now replace bad bytes with U+FFFD instead of crashing. Both gold and prediction see the same character, so comparison is unaffected. Was a bug in *our* executor, not Spider.
+- **3 broken train golds** (`train_03153` missing table, `train_04513/4` ORDER BY before INTERSECT): **exclude from SFT and GRPO.**
+- **Gold results > 10,000 rows** (6 train, 2 dev, 0 in eval_300): can't be verified under the row cap → **exclude from GRPO**.
+- **Empty gold results** (1,616 train = 18.7%, 49 dev, 13 eval_300): **reward-hacking trap**. Any empty-returning query (e.g. `WHERE 1 = 0`) would score +1.0.
+  - **GRPO:** exclude (no honest signal).
+  - **SFT:** keep (the SQL is still correct to imitate).
+  - **Eval:** keep in eval_300 for honesty; **report accuracy on the 13 empty-gold questions separately** so a model gaming empties is visible.

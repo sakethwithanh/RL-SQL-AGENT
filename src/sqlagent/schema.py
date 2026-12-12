@@ -24,7 +24,11 @@ def connect_readonly(db_path: str | Path) -> sqlite3.Connection:
     path = Path(db_path).resolve()
     if not path.is_file():
         raise FileNotFoundError(path)
-    return sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)
+    con = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)
+    # Some Spider text is not valid UTF-8 (e.g. a name in wta_1). Replace bad bytes with U+FFFD
+    # instead of crashing; gold and predicted results then see the same replacement character.
+    con.text_factory = lambda b: b.decode("utf-8", errors="replace")
+    return con
 
 
 def _quote(name: str) -> str:

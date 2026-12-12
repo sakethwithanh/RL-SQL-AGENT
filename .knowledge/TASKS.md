@@ -49,7 +49,7 @@ Goal: a sandbox where model-written SQL can't hurt anything or hang.
   Done when: tests exist and fail (nothing is implemented yet).
 - [x] **2.2 Implement `db.py`** · read-only URI, statement check, progress-handler timeout, row cap.
   Done when: all of 2.1 passes.
-- [ ] **2.3 Gold sanity check** · run every dev gold SQL through the executor.
+- [x] **2.3 Gold sanity check** · run every dev gold SQL through the executor.
   Done when: the failure count is reported, with reasons. (Known: 3 gold queries already error in raw Spider; found in Task 1.4.)
 
 ## Stage 3: Parsing + rewards 💻 (the heart of the project)

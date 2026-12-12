@@ -123,3 +123,12 @@ Updated whenever a new term appears.
 | **Progress handler** (SQLite) | Our function SQLite calls every N internal steps; used as a timer to stop slow queries |
 | **CTE** | Common Table Expression: `WITH name AS (...)`, a named temporary result. Can also prefix DELETE/INSERT |
 | **Untrusted input** | Anything you didn't write and can't predict (model-generated SQL) |
+
+## Measurement terms
+
+| Term | Plain meaning (10th-grade) |
+|---|---|
+| **Profiling** | Measuring how something actually behaves (time, size, errors) before relying on it |
+| **Percentile (p50, p99)** | p50 = middle value (median); p99 = 99% of values are below this. Worst cases hide in the tail |
+| **Regression test** | A test added for a bug found in the wild, so it can never silently come back |
+| **Unscorable question** | One whose gold answer is broken / times out / can't be verified, so no fair marks are possible |
