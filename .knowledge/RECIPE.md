@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-12 (after Stage 3)._
+_Last updated: 2026-12-12 (after Task 4.1)._
 
 ---
 
@@ -217,4 +217,13 @@ uv run pytest tests/test_rewards.py -v    # 26 passed
 ---
 
 ## Stage 4 · Kaggle + baseline
-_Next: 4.1 hello Kaggle._
+
+### 4.1 Hello Kaggle (`notebooks/00_hello_kaggle.ipynb`)
+Kaggle → **+ Create → New Notebook** → **File → Import Notebook → GitHub** → `https://github.com/<user>/<repo>/blob/main/notebooks/00_hello_kaggle.ipynb`
+- **Settings → Accelerator → GPU T4 x2**; **Settings → Internet** on (menu shows "Turn off internet" when on)
+- **Add-ons → Secrets → + Add Secret**: label `HF_TOKEN`, value = token, **tick the checkbox** to attach
+- **Run → Restart & Run All**
+Cells: GPU + Python → `%cd /kaggle/working`, clone, `pip install -e . pytest` → HF `whoami` → `sqlagent.download` + `sqlagent.data_prep` → `pytest` → torch/GPU/bf16 checks.
+**Check (2026-12-12):** `HF user: <you>`, `201 passed`, 2 × T4 15.6 GB cc 7.5, torch 2.11.0+cu130, Python 3.13.16; bf16 native = False → train fp16. **Stop the session (⏻) when done.**
+
+_Next: 4.3 eval.py._

@@ -3,7 +3,7 @@
 Living diagram of the whole system. **Updated after every task.**
 Status: ✅ built · 🚧 in progress · ⬜ planned
 
-_Last updated: 2026-12-12 (after Stage 3)._
+_Last updated: 2026-12-12 (after Task 4.1)._
 
 ## 1. Whole system
 
@@ -66,7 +66,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     LAP["💻 Laptop<br/>write code + tests"] -- git push --> GH[("GitHub<br/>RL-SQL-AGENT")]
-    GH -- git clone --> KAG["☁️ Kaggle notebook<br/>GPU training"]
+    GH -- git clone --> KAG["☁️ Kaggle notebook ✅ verified<br/>2× T4, Python 3.13, fp16"]
     KAG -- push checkpoints --> HUB[("🤗 HF Hub")]
     HUB -- pull to resume --> KAG
     HUB -- GGUF --> SPACE["🤗 HF Space demo"]

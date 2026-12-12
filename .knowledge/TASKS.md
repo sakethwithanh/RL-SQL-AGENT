@@ -69,7 +69,7 @@ Goal: a scoring system that is correct and hard to cheat.
 ## Stage 4: Kaggle + baseline ☁️
 Goal: prove the Kaggle pipeline works and measure the untrained model.
 
-- [ ] **4.1 Hello Kaggle** · notebook: GPU on, clone repo, `pip install -e .`, read HF secret, `nvidia-smi`.
+- [x] **4.1 Hello Kaggle** · notebook: GPU on, clone repo, `pip install -e .`, read HF secret, `nvidia-smi`.
   Done when: all cells run green.
 - [x] **4.2 Choose base model** 📝 · check the Unsloth GRPO-supported list; record the choice in `.knowledge/decisions.md`.
   Done when: the exact HF model ID is recorded with a reason.

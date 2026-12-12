@@ -24,6 +24,8 @@ Learned in Stage 0 (Tasks 0.1–0.4).
 
 **Why Python 3.13?** It matches Kaggle (Kaggle moved from 3.11 to 3.13 by Dec 2026; we found out when the first Kaggle install failed). Code that works locally then works there. Lesson: environments drift, so re-check them.
 
+**Flags can hide detail:** on the T4, `torch.cuda.is_bf16_supported()` says True because bf16 can be *emulated* in software (slow). The hardware has no bf16 support: `is_bf16_supported(including_emulation=False)` is False. So we train in **fp16**.
+
 ## `src/` layout
 ```
 src/sqlagent/__init__.py   ← the package

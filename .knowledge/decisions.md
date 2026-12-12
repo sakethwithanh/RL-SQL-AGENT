@@ -36,7 +36,9 @@ _Filled in Tasks 5.2 / 6.1 after the official Unsloth notebooks run on Kaggle._
 | unsloth | – | – |
 | trl | – | – |
 | transformers | – | – |
-| torch | – | – |
+| torch | 2.11.0+cu130 (Kaggle default image) | Kaggle T4 ×2, 2026-12-12 |
+| CUDA | 13.0 | Kaggle, 2026-12-12 |
+| Python | 3.13.16 (Kaggle) / 3.13.9 (laptop) | 2026-12-12 |
 
 ### 2026-12-09 · Accounts + token
 - GitHub repo: https://github.com/sakethwithanh/RL-SQL-AGENT (public).
@@ -138,3 +140,8 @@ Checked on the Hugging Face API (licence tags) + web research.
 - **Fix:** `requires-python = ">=3.11,<3.14"`; local `.python-version` → `3.13` so laptop == Kaggle. All 201 tests pass on 3.13 and 3.11.
 - Notebook cell 2 now `%cd /kaggle/working` before `rm -rf` + clone, so re-running it works.
 - **Lesson:** environments drift; pin and verify (the "Hello Kaggle" notebook exists exactly to catch this before training).
+
+### 2026-12-12 · Kaggle environment verified (Task 4.1); precision = fp16
+- `00_hello_kaggle.ipynb`: clone + install + HF secret + Spider download + **201 tests pass on Kaggle**; rebuilt eval_300 == committed file.
+- GPUs: 2 × Tesla T4, 15.6 GB, compute capability 7.5 (Turing).
+- `torch.cuda.is_bf16_supported()` printed **True**, but that counts **software emulation**; the T4 has no bf16 tensor-core support (`including_emulation=False` → False). **Decision: fp16.** Notebook now prints both checks.

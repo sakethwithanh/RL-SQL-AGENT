@@ -167,3 +167,13 @@ Updated whenever a new term appears.
 | **Mutation testing** | Breaking code on purpose to check that the tests notice |
 | **Pure function** | Output depends only on inputs; no hidden state, no side effects. Easy to test and trust |
 | **lru_cache** | Python's built-in memoization: remember recent results so repeat calls are instant |
+
+## Hardware terms
+
+| Short | Full form | Plain meaning (10th-grade) |
+|---|---|---|
+| **CUDA** | Compute Unified Device Architecture | NVIDIA's software layer that lets programs (like PyTorch) use the GPU |
+| **Compute capability** | – | NVIDIA's version number for a GPU's features (T4 = 7.5 "Turing"; bf16 tensor cores need ≥ 8.0 "Ampere") |
+| **Tensor cores** | – | Special GPU circuits that do matrix maths very fast, but only for supported number formats |
+| **Emulation** | – | Doing in software what the hardware can't do natively: works, but slowly |
+| **Environment drift** | – | The machine you run on changes over time (Kaggle 3.11 → 3.13); pin and re-verify |
