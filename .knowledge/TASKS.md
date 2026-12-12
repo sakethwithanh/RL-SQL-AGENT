@@ -92,6 +92,20 @@ Goal: model reliably outputs the correct tool-call format.
   Done when: format validity ≥ 95%, and numbers are in `results.md`.
 - [ ] **5.5 Post #2** 📝
 
+## Stage A: Audit Spider train (our contribution) ☁️💻📝
+Goal: find wrong gold answers in the GRPO pool, measure how reliable the detection is, publish the list, and test whether cleaning helps GRPO.
+
+- [ ] **A.1 Cross-model predictions** ☁️ · 3 untrained models answer all 5,413 GRPO-pool questions (greedy), results to HF Hub.
+  Done when: 3 runs uploaded (`<date>-audit-<model>`).
+- [ ] **A.2 Flag suspects** 💻 · `audit.py`: per question compare gold vs each model's result; flag when ≥2 models agree with each other but not with gold; rank by agreement strength.
+  Done when: flag list saved + counts by strength; tests pass.
+- [ ] **A.3 Audit tool + human labels** 💻📝 · simple local page: question, schema, gold SQL + result, model SQL + result → label `gold_wrong / model_wrong / ambiguous / both_ok`. You label ~100 flagged + ~50 random controls.
+  Done when: labels saved.
+- [ ] **A.4 Measure + publish** 💻🤗 · precision of the flag, error typology with examples, estimated noise rate; publish HF dataset (CC BY-SA 4.0, attribution).
+  Done when: numbers in `results.md`, dataset public, post draft.
+- [ ] **A.5 Cleaning ablation** ☁️ · (inside Stage 6) GRPO on full pool vs pool − flagged, same budget/seed; compare on eval_300.
+  Done when: both runs evaluated; honest analysis written (including "no difference" if so).
+
 ## Stage 6: GRPO single-turn ☁️
 Goal: RL improves the model past SFT (or we explain honestly why not).
 

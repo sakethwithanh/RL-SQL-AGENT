@@ -17,6 +17,12 @@ Then evaluate it honestly against the base model and an API model, export it, an
 
 **Why:** portfolio project for GenAI / Applied AI / Forward Deployed Engineer roles. Every phase produces a LinkedIn post, so results must be reproducible and numbers must be real.
 
+### Our contribution: cleaning the training signal (added 2026-12-12)
+GRPO + execution rewards on Spider is a well-trodden recipe (many public repos/papers). Our own layer:
+**audit the Spider *training* set for wrong gold answers** (prior audits cover dev / BIRD / Spider 2.0; training data is described as "largely unverified"),
+publish a human-checked list, and **measure whether removing flagged questions changes GRPO results** on a 1.7B model with free compute.
+Honest framing: *new evidence + a reusable artefact in an under-audited place*, not a "world-first method". Related work: Jin et al. (VLDB 2026), ReViSQL (2603.20004), Arctic-Text2SQL-R1, "Noisy Data is Destructive to RLVR" (2603.16140).
+
 ---
 
 ## 2. Hard constraints

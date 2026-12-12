@@ -168,3 +168,10 @@ Checked on the Hugging Face API (licence tags) + web research.
 - **SFT: 2,000 examples**, stratified by database (seed 7), all 146 train DBs. Assistant turn = strict JSON `final_answer` with the (normalized) gold SQL. Keeps empty-gold questions (the SQL is still right to imitate).
 - **GRPO pool: 5,413** remaining questions: **disjoint from SFT** (memorised questions would give 8 identical correct answers → zero advantage), and only golds with 1–10,000 rows (no broken / empty / huge).
 - **Why only 2,000 for SFT:** SFT's job is format; heavy SFT makes the policy overconfident (low entropy), leaving GRPO little variety to learn from. Light warm-up, then practice.
+
+### 2026-12-12 · Contribution: audit Spider train gold answers + cleaning ablation
+- **Why:** the recipe (GRPO + execution reward + Spider) is common; prior checks of related ideas showed "multi-DB counterfactual rewards" (arXiv 2611.34363) and "abstention RL" (Abstain-R1, TRUST-SQL, abstain-sql) are already published. Spider **dev** has been audited (R³, GBV-SQL, ~0.7–4.5% wrong golds); **train** appears unaudited ("training data remains largely unverified", ReViSQL 2603.20004). Noisy labels measurably hurt RLVR (2603.16140).
+- **Detector:** 3 independent untrained models (Qwen2.5-Coder-1.5B, Qwen3-1.7B no-think, Qwen3-4B-2507), greedy, on the 5,413-question GRPO pool. Suspect = ≥2 models return the **same result as each other** and that result **≠ gold**. Strength = number agreeing (3 > 2). Uses our `results_match` for every comparison.
+- **Validation:** human audit of ~100 suspects + ~50 random controls → precision of the flag and a rough base error rate. Labels: `gold_wrong`, `model_wrong`, `ambiguous`, `both_ok`.
+- **Ablation:** GRPO on full pool vs pool minus flagged (or minus human-confirmed), same budget/seed, scored on eval_300.
+- **Claim discipline:** "as far as I could find, Spider train had not been audited"; report precision and failures honestly.
