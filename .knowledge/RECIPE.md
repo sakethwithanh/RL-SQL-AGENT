@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-12 (after Task 3.2)._
+_Last updated: 2026-12-12 (after Task 3.3)._
 
 ---
 
@@ -188,4 +188,14 @@ uv run pytest -q     # 114 passed
 uv run pytest tests/test_parsing.py -v     # 28 passed
 ```
 
-_Next: 3.3 result comparison._
+### 3.3 Result comparison
+`src/sqlagent/compare.py` (pure, no DB):
+- `normalize_value`: float → `round(x, 4)`; `-0.0` → `0`; integral float → `int`; others unchanged
+- `has_top_level_order_by(sql)`: blank out quoted text and anything inside parentheses, then regex `\bORDER\s+BY\b` (case-insensitive)
+- `results_match(gold_rows, pred_rows, ordered)`: same row count → (both empty ⇒ True) → same width → direct compare (`==` if ordered, else `Counter`) → else try column permutations whose per-column value multisets match (width 2–8, ≤5,000 tries)
+```bash
+uv run pytest tests/test_compare.py -v    # 32 passed
+```
+**Check:** adversarial 8-column case < 0.1 s. Spider gold: 2,040 contain "ORDER BY", 2,000 top-level, **40 subquery-only** (must be treated as unordered).
+
+_Next: 3.4 reward functions._

@@ -144,3 +144,15 @@ Updated whenever a new term appears.
 | **Episode / trajectory** | One full attempt at a question: all turns from first call to `final_answer` |
 | **Ablation** | An experiment that removes or changes one thing to measure its effect (e.g. with vs without reasoning) |
 | **Input validation** | Checking untrusted input against what's allowed before using it (table name vs real table list) |
+
+## Comparison terms
+
+| Term | Plain meaning (10th-grade) |
+|---|---|
+| **Multiset (bag)** | Like a set, but counts duplicates: {France×2, US×1}. Python: `Counter` |
+| **Floating-point error** | Computers store decimals approximately: `0.1 + 0.2 = 0.30000000000000004` |
+| **Backtracking search** | Try a choice, go deeper; if stuck, undo and try the next choice |
+| **Pruning** | Skipping choices that obviously can't work (columns with different values) |
+| **Bounded worst case** | A hard limit on how long code can take, essential inside a training loop |
+| **False negative (in scoring)** | A correct answer marked wrong (e.g. ties under ORDER BY) |
+| **False positive (in scoring)** | A wrong answer marked correct (e.g. empty vs empty) |

@@ -59,7 +59,7 @@ Goal: a scoring system that is correct and hard to cheat.
   Done when: the prompt for one example prints and reads well.
 - [x] **3.2 Parsing** · `parsing.py` extracts a JSON tool call from model text, tests first.
   Done when: tests pass for valid, broken, extra-text and multiple-call cases.
-- [ ] **3.3 Result comparison** · multiset compare, order-aware if gold has `ORDER BY`, float/NULL normalising, tests first.
+- [x] **3.3 Result comparison** · multiset compare, order-aware if gold has `ORDER BY`, float/NULL normalising, tests first.
   Done when: tests pass.
 - [ ] **3.4 Reward functions** · format / executes / match (+ efficiency stub), with anti-hacking tests.
   Done when: every checklist item in PLAN §7 has a passing test.

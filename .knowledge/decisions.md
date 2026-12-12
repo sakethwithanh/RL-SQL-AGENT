@@ -101,3 +101,11 @@ Measured by `python -m sqlagent.gold_check` (all 9,693 gold queries, 30 s / 1M-r
 - **Never repair malformed JSON** (trailing commas, single quotes, truncation) → `ok=False` → 0 total, per the anti-hacking checklist.
 - **Several calls → first wins, not strict:** prevents hedging with multiple `final_answer`s.
 - **Unknown tool names still parse:** existence is checked by `run_tool` / the reward, keeping the parser purely about syntax.
+
+### 2026-12-12 · Result comparison rules (Task 3.3)
+- **Multiset** of rows (duplicates count): `DISTINCT` that drops a duplicate is wrong.
+- **Order matters only for a top-level `ORDER BY`** in the gold SQL. 40 Spider gold queries have ORDER BY only inside a subquery / window; a naive text check would wrongly demand order there.
+- **Floats rounded to 4 decimals**, integral floats equal ints (`6.0 == 6`), `-0.0 == 0`. Floating-point noise isn't a wrong answer.
+- **Strings exact** (case-sensitive) and **no string↔number coercion** (`'2014' != 2014`): the data's types are part of the answer.
+- **Column order may differ** (same information, matches Spider's official test-suite spirit). Column *count* must match, so `SELECT *` dumps fail. Search bounded: width ≤ 8, ≤ 5,000 permutations, pruned by per-column value multisets.
+- **Known limitation, ties under ORDER BY:** rows with equal sort keys may legally come back in either order, so a correct answer could be marked wrong. Rare; accepted for now. Possible fix later: compare ordered results group-by-group on the sort key.
