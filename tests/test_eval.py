@@ -163,3 +163,9 @@ def test_perfect_model_on_real_eval_300():
     s = evaluate(rows, oracle, SPIDER_DIR, batch_size=32).summary
     assert s["n"] == 300 and s["execution_accuracy"] == 1.0
     assert s["empty_gold"]["n"] == 13
+
+
+def test_progress_logging(spider, capsys):
+    evaluate(EXAMPLES, perfect_model, spider, batch_size=1, log_every=2)
+    out = capsys.readouterr().out
+    assert "2/3" in out and "3/3" in out and "ETA" in out

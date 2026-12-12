@@ -49,9 +49,13 @@ def evaluate(
     spider_dir: str | Path,
     batch_size: int = 16,
     mode: str = "single",
+    log_every: int | None = None,
 ) -> EvalReport:
+    """log_every: print progress (done/total, accuracy so far, ETA) roughly every N questions."""
     spider_dir = Path(spider_dir)
     records: list[dict] = []
+    started = time.monotonic()
+    next_log = log_every or 0
 
     for start in range(0, len(examples), batch_size):
         batch = examples[start:start + batch_size]
@@ -84,6 +88,14 @@ def evaluate(
                 "gold_empty": len(gold_result(str(db), e["gold_sql"]).rows) == 0,
                 "sec_per_question": round(sec_each, 4),
             })
+
+        if log_every and (len(records) >= next_log or len(records) == len(examples)):
+            done, elapsed = len(records), time.monotonic() - started
+            acc = sum(r["match"] for r in records) / done
+            eta = elapsed / done * (len(examples) - done)
+            print(f"  {done}/{len(examples)} | exec acc so far {acc:.1%} | elapsed {elapsed / 60:.1f} min | "
+                  f"ETA {eta / 60:.1f} min", flush=True)
+            next_log += log_every
 
     n = len(records)
     summary = {
