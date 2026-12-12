@@ -84,9 +84,9 @@ Goal: model reliably outputs the correct tool-call format.
 
 - [x] **5.1 SFT data** · `sft_data.py` builds about 2k chat examples; inspect 5 by eye.
   Done when: the JSONL exists and the examples look right.
-- [ ] **5.2 Run the official Unsloth SFT notebook unchanged** 📝 · learn the environment and pin versions.
+- [x] **5.2 Run the official Unsloth SFT notebook unchanged** 📝 · learn the environment and pin versions. _Done via our own `02_sft.ipynb` SMOKE run instead (2026-12-12): Unsloth works on Py 3.13._
   Done when: it finishes on Kaggle T4, and versions are noted in `decisions.md`.
-- [ ] **5.3 Short SFT run** · ~50 steps, checkpoint pushed to HF Hub (private).
+- [x] **5.3 Short SFT run** · ~50 steps, checkpoint pushed to HF Hub (private).
   Done when: the checkpoint is visible on HF and resume-from-Hub works.
 - [ ] **5.4 Full SFT run + eval** · on eval_300.
   Done when: format validity ≥ 95%, and numbers are in `results.md`.

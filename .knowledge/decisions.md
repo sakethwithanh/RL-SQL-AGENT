@@ -29,13 +29,14 @@ Format: **date · decision** · why · alternatives considered.
 
 ## Library versions (pinned)
 
-_Filled in Tasks 5.2 / 6.1 after the official Unsloth notebooks run on Kaggle._
+_Verified by our own SFT smoke run (Task 5.2); recheck at 6.1 (GRPO)._ Note: xformers does not load with torch 2.11 → Unsloth uses PyTorch attention (harmless).
 
 | Library | Version | Verified on |
 |---|---|---|
-| unsloth | – | – |
-| trl | – | – |
-| transformers | – | – |
+| unsloth | 2026.12.8 (`pip install unsloth`, imports on Python 3.13) | Kaggle T4, 2026-12-12 (SFT smoke) |
+| trl | 1.19.0 | Kaggle T4, 2026-12-12 |
+| transformers | 5.18.0 after Unsloth install (image default 5.20.2; Unsloth pins it back) | Kaggle T4, 2026-12-12 |
+| peft | 0.21.2 | Kaggle T4, 2026-12-12 |
 | torch | 2.11.0+cu130 (Kaggle default image) | Kaggle T4 ×2, 2026-12-12 |
 | CUDA | 13.0 | Kaggle, 2026-12-12 |
 | Python | 3.13.16 (Kaggle) / 3.13.9 (laptop) | 2026-12-12 |

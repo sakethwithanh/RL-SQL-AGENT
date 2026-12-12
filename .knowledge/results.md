@@ -73,3 +73,8 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
 - **Audit (3 voters, `python -m sqlagent.audit`):** gold_supported 4,307 · no_consensus 494 · contested 184 · medium 330 · **strong 98**. Suspects 612 (11.3%), 158 with empty consensus.
   - strong by type: degenerate 42 · other 29 · different_columns 13 · subset 7 · duplicates_only 5 · superset 2.
 - **Quick read of 8 strong/other suspects:** ~5 look like real gold errors (JOIN on `genre_id` instead of `album_id` ×2, aggregate without GROUP BY ×2, wrong table for "registered"); 1 ambiguous (extra `billing_country = "USA"` filter); 1 gold likely right ("highest rank" = `min(rank)`); 1 unclear. Not a measurement — A.3 hand-labelling gives the real precision.
+
+### 20261212-sft-qwen3-1.7b-smoke (Task 5.2/5.3, not uploaded)
+- Qwen/Qwen3-1.7B, 4-bit QLoRA via Unsloth 2026.12.8, LoRA r16 α32 all proj, lr 2e-4, batch 4×4, **10 steps** (160 examples), fp16, T4.
+- Loss 1.46 → 0.46 (min 0.35 at step 9). 0.7 min train, peak GPU 8.9 GB. Trainable 17.4M / 1.74B (1.00%).
+- Eval on first **20** eval_300 questions: exec acc 55.0% · strict format 95.0% · executable 85.0% · {match 11, wrong_result 6, sql_error 2, unparseable 1}. n=20 → too small to compare; purpose was pipeline proof only.
