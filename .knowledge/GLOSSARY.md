@@ -156,3 +156,14 @@ Updated whenever a new term appears.
 | **Bounded worst case** | A hard limit on how long code can take, essential inside a training loop |
 | **False negative (in scoring)** | A correct answer marked wrong (e.g. ties under ORDER BY) |
 | **False positive (in scoring)** | A wrong answer marked correct (e.g. empty vs empty) |
+
+## Reward terms
+
+| Term | Plain meaning (10th-grade) |
+|---|---|
+| **Reward shaping** | Giving partial marks (format, executes) so learning can start before full answers are correct |
+| **Reward farming** | Collecting easy partial marks instead of attempting the real answer |
+| **Reward annealing** | Gradually reducing partial marks over training once their job is done |
+| **Mutation testing** | Breaking code on purpose to check that the tests notice |
+| **Pure function** | Output depends only on inputs; no hidden state, no side effects. Easy to test and trust |
+| **lru_cache** | Python's built-in memoization: remember recent results so repeat calls are instant |

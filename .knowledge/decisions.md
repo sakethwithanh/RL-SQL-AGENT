@@ -109,3 +109,12 @@ Measured by `python -m sqlagent.gold_check` (all 9,693 gold queries, 30 s / 1M-r
 - **Strings exact** (case-sensitive) and **no string↔number coercion** (`'2014' != 2014`): the data's types are part of the answer.
 - **Column order may differ** (same information, matches Spider's official test-suite spirit). Column *count* must match, so `SELECT *` dumps fail. Search bounded: width ≤ 8, ≤ 5,000 permutations, pruned by per-column value multisets.
 - **Known limitation, ties under ORDER BY:** rows with equal sort keys may legally come back in either order, so a correct answer could be marked wrong. Rare; accepted for now. Possible fix later: compare ordered results group-by-group on the sort key.
+
+### 2026-12-12 · Reward function (Task 3.4)
+- **Scale:** format 0.2 + executes 0.2 + match 1.0 = 1.4 max. Partial rewards are small so correctness dominates whenever it's reachable.
+- **Malformed / no final_answer / non-string or empty SQL → 0 total.**
+- **Timeout → 0 total** (not even format): slow queries cost 2 s of training time each; no reason to reward them.
+- **Truncated prediction → no match** (can't verify a cut-off result).
+- **Gold failures raise**, since they're our bug; broken/huge/empty golds are filtered out of GRPO beforehand (Task 2.3).
+- **Gold results cached** per (db, sql): a GRPO group scores 8 replies against one gold.
+- **Known risk, "farming" 0.4 on hard questions:** when no answer in a group is correct, a safe always-runs query (e.g. `SELECT *`) is the best in the group and gets reinforced. Mitigations: (1) small partial rewards, (2) difficulty filter (Task 6.3) so groups usually contain a correct answer, (3) watch the share of trivial queries in rollout logs, (4) option: anneal partial rewards to 0 once format is learned.

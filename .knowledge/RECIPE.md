@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-12 (after Task 3.3)._
+_Last updated: 2026-12-12 (after Task 3.4)._
 
 ---
 
@@ -198,4 +198,16 @@ uv run pytest tests/test_compare.py -v    # 32 passed
 ```
 **Check:** adversarial 8-column case < 0.1 s. Spider gold: 2,040 contain "ORDER BY", 2,000 top-level, **40 subquery-only** (must be treated as unordered).
 
-_Next: 3.4 reward functions._
+### 3.4 Reward functions
+`src/sqlagent/rewards.py`:
+- constants `FORMAT_REWARD = 0.2`, `EXECUTES_REWARD = 0.2`, `MATCH_REWARD = 1.0` (max 1.4)
+- `gold_result(db_path: str, gold_sql)`: `@lru_cache(4096)`, runs gold with 10 s / 10,000 rows; **raises ValueError** if gold fails or is truncated (our data bug)
+- `score(text, db, gold_sql, timeout_s=2, max_rows=10000) -> RewardBreakdown`:
+  not parseable / not `final_answer` / no SQL string → 0 · format = 0.2 only if `strict` · timeout → **0 total** · other error → format only · truncated → no match · else `results_match(gold, pred, ordered=has_top_level_order_by(gold_sql))`
+- `efficiency_penalty(n_turns, free_turns=3, per_turn=0.05)`
+```bash
+uv run pytest tests/test_rewards.py -v    # 26 passed
+```
+**Check:** 200 tests total. Mutation check: (format for non-strict), (format on timeout), (ignore ORDER BY) each make ≥1 test fail.
+
+_Next: 3.5 validate on gold._

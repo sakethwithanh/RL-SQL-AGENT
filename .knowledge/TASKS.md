@@ -61,7 +61,7 @@ Goal: a scoring system that is correct and hard to cheat.
   Done when: tests pass for valid, broken, extra-text and multiple-call cases.
 - [x] **3.3 Result comparison** · multiset compare, order-aware if gold has `ORDER BY`, float/NULL normalising, tests first.
   Done when: tests pass.
-- [ ] **3.4 Reward functions** · format / executes / match (+ efficiency stub), with anti-hacking tests.
+- [x] **3.4 Reward functions** · format / executes / match (+ efficiency stub), with anti-hacking tests.
   Done when: every checklist item in PLAN §7 has a passing test.
 - [ ] **3.5 Validate on gold** · gold SQL scored against itself on eval_300.
   Done when: ≥ 99% score 1.0, and the failures are explained.
