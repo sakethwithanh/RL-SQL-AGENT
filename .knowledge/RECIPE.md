@@ -4,7 +4,7 @@ Exact steps to rebuild this project **from an empty folder**. **Updated after ev
 Each step: what to run, and how to check it worked.
 If a step changes, edit it here; this file always describes the *current* way.
 
-_Last updated: 2026-12-12 (after Task 3.1)._
+_Last updated: 2026-12-12 (after Task 3.2)._
 
 ---
 
@@ -177,4 +177,15 @@ uv run pytest -q     # 114 passed
 ```
 **Check:** prompt ≈301 tokens median / 811 max on eval_300.
 
-_Next: 3.2 parsing._
+### 3.2 Parsing
+`src/sqlagent/parsing.py`:
+- `parse_tool_call(text) -> ParseResult(ok, tool, args, strict, n_calls, error)`; never raises
+- **strict** = `json.loads(text.strip())` is exactly `{"tool": <str>, "args": <object>}` and it's the only call
+- **lenient** scan: at each `{`, try `json.JSONDecoder().raw_decode`; keep objects with the right shape; skip past a found call; **first call wins**; `n_calls` counts all
+- malformed JSON never repaired; replies over 20,000 chars rejected (bounds time; worst case under the cap < 0.05 s)
+- `extract_final_sql(text)` → SQL string from a `final_answer` call, else `None`
+```bash
+uv run pytest tests/test_parsing.py -v     # 28 passed
+```
+
+_Next: 3.3 result comparison._

@@ -93,3 +93,11 @@ Measured by `python -m sqlagent.gold_check` (all 9,693 gold queries, 30 s / 1M-r
 - **Agent mode starts without the schema:** the model must discover it with `list_tables` / `describe_table`. Makes the demo's step-by-step tool use meaningful and scales to big DBs. Revisitable.
 - **Rule "return only the columns the question asks for"** in the prompt: discourages `SELECT *` (which also fails result matching).
 - **`run_sql` shows 20 rows to the model**, but scoring always uses the full result (up to 10,000).
+
+### 2026-12-12 · Parser: lenient to find, strict to reward (Task 3.2)
+- **Two flags:** `ok` (a well-formed call exists anywhere: fences / prose / `<tool_call>` tags / list wrapper OK) and `strict` (reply is exactly one JSON call). Correctness rewards use `ok`; the **format reward needs `strict`**.
+- **Why not strict-only:** small models often wrap output; early in training almost every reward would be 0, so there's no signal to learn from.
+- **Why not lenient-only:** the model would never learn clean output; the +0.2 strict bonus teaches it gradually.
+- **Never repair malformed JSON** (trailing commas, single quotes, truncation) → `ok=False` → 0 total, per the anti-hacking checklist.
+- **Several calls → first wins, not strict:** prevents hedging with multiple `final_answer`s.
+- **Unknown tool names still parse:** existence is checked by `run_tool` / the reward, keeping the parser purely about syntax.

@@ -57,7 +57,7 @@ Goal: a scoring system that is correct and hard to cheat.
 
 - [x] **3.1 Tools + prompts** · `tools.py` (4 tool schemas), `prompts.py` (system prompt).
   Done when: the prompt for one example prints and reads well.
-- [ ] **3.2 Parsing** · `parsing.py` extracts a JSON tool call from model text, tests first.
+- [x] **3.2 Parsing** · `parsing.py` extracts a JSON tool call from model text, tests first.
   Done when: tests pass for valid, broken, extra-text and multiple-call cases.
 - [ ] **3.3 Result comparison** · multiset compare, order-aware if gold has `ORDER BY`, float/NULL normalising, tests first.
   Done when: tests pass.

@@ -3,7 +3,7 @@
 Living diagram of the whole system. **Updated after every task.**
 Status: ✅ built · 🚧 in progress · ⬜ planned
 
-_Last updated: 2026-12-12 (after Task 3.1)._
+_Last updated: 2026-12-12 (after Task 3.2)._
 
 ## 1. Whole system
 
@@ -23,7 +23,7 @@ flowchart LR
     subgraph CORE["Stages 2–3 · Core 💻"]
         DB["db.py<br/>safe SQL executor<br/>6 security layers"]:::done
         PROMPTS["prompts.py + tools.py<br/>4 tools, 2 modes"]:::done
-        PARSE["parsing.py<br/>text → tool call"]:::planned
+        PARSE["parsing.py<br/>text → tool call<br/>ok + strict"]:::done
         REWARD["rewards.py<br/>format / executes / match"]:::planned
         PARSE --> REWARD
         DB --> REWARD
@@ -85,7 +85,7 @@ flowchart LR
 | Safe executor | `src/sqlagent/db.py` | ✅ | `execute_sql(db, sql, timeout_s=2, max_rows=10000) -> ExecResult`; 6 layers: gate check, authorizer, read-only, single statement, timeout, size limits; never raises on bad SQL | `tests/test_db.py` (40) + layer-off demo |
 | Gold profiler | `src/sqlagent/gold_check.py` → `data/gold_profile.jsonl` | ✅ | runs every gold query (30 s / 1M rows) and records ok / error / n_rows / time, used to filter GRPO questions | `tests/test_gold_check.py` |
 | Tools + prompts | `src/sqlagent/tools.py`, `src/sqlagent/prompts.py` | ✅ | 4 tools (`list_tables`, `describe_table`, `run_sql`, `final_answer`) + `run_tool()` (never raises); `build_messages(example, mode="single"\|"agent")` | `tests/test_tools.py` (22) |
-| Parsing | `parsing.py` | ⬜ 3.2 | model text → tool call | `tests/test_parsing.py` |
+| Parsing | `src/sqlagent/parsing.py` | ✅ | `parse_tool_call(text) -> ParseResult(ok, tool, args, strict, n_calls, error)`; lenient find + strict flag; never repairs JSON; first call wins; `extract_final_sql()` | `tests/test_parsing.py` (28) |
 | Rewards | `rewards.py` | ⬜ 3.3–3.5 | scoring + anti-hacking | `tests/test_rewards.py` |
 | Eval | `eval.py` | ⬜ 4.3 | execution accuracy | – |
 | SFT data + run | `sft_data.py`, `notebooks/02_sft` | ⬜ 5.x | format warm-up | – |
@@ -116,7 +116,12 @@ Foreign keys:
          {"tool": "final_answer", "args": {"sql": "..."}}  + 3 rules
 [user]   Database schema:\n<schema_text>\n\nQuestion: How many singers do we have?
 ```
-**Step 2b: model → text → parsed tool call** ⬜ (3.2)
+**Step 2b: model text → parsed tool call** ✅
+```
+'```json\n{"tool": "final_answer", "args": {"sql": "SELECT count(*) FROM singer"}}\n```'
+→ ParseResult(ok=True, tool='final_answer', args={'sql': 'SELECT count(*) FROM singer'}, strict=False, n_calls=1)
+   (found the call → can be scored; wrapped in a fence → no format bonus)
+```
 **Step 3: run SQL safely** ✅
 ```
 execute_sql(db, "SELECT count(*) FROM singer")
