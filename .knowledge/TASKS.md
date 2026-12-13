@@ -120,9 +120,9 @@ Goal: RL improves the model past SFT (or we explain honestly why not).
   Done when: seconds/step, peak memory and 10 read-through rollouts are recorded.
 - [x] **6.5 Fix + tune** · patch any reward hacks seen; adjust LR, generations, length.
   Done when: a second tiny run looks sane.
-- [ ] **6.6 Long GRPO run** · checkpoints to Hub every ~50 steps, resumable.
+- [x] **6.6 Long GRPO run** · checkpoints to Hub every ~50 steps, resumable.
   Done when: planned steps are complete.
-- [ ] **6.7 Eval + analysis** · SFT vs SFT+GRPO on eval_300.
+- [x] **6.7 Eval + analysis** · SFT vs SFT+GRPO on eval_300.
   Done when: results and a written analysis are in `results.md`.
 - [ ] **6.8 Posts #3, #4** 📝 · reward-hacking story and results table.
 

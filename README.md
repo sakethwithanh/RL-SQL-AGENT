@@ -20,7 +20,7 @@ Execution accuracy on `eval_300` (300 Spider dev questions, 20 unseen databases)
 | Qwen3-4B-Instruct-2507 | untrained baseline | 72.0% | 100.0% | 92.3% |
 | Qwen3-1.7B | + SFT (2,000 examples, 1 epoch) | 56.7% | 100.0% | 83.3% |
 | Qwen3-1.7B | + SFT + GRPO (tiny: 30 steps) | 61.3% | 100.0% | 84.7% |
-| Qwen3-1.7B | + SFT + GRPO (long: 300 steps) | – | – | – |
+| Qwen3-1.7B | **+ SFT + GRPO (long: 300 steps)** | **64.7%** | 100.0% | 89.3% |
 
 ## Links
 

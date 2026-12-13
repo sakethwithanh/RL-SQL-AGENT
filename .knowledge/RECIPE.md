@@ -305,4 +305,6 @@ uv run python -m sqlagent.audit   # → data/audit_all.jsonl, audit_suspects.jso
 - 300 steps × 4 questions × 8 answers. Checkpoint every 50 steps → private `<user>/rl-sql-qwen3-1.7b-grpo/checkpoints/` (adapter + optimizer + trainer state); partial logs → `rl-sql-runs/runs/<id>/partial/`. Re-running the notebook resumes from the last checkpoint.
 - Exam at steps 100/200/300 (`curve.json`); step 300 = headline.
 
-_Next: run 03b, then 6.7 analysis._
+- Result: 100 min, eval_300 64.7% at step 300 (64.7 / 65.3 / 64.7 at 100/200/300). vs SFT p = 0.003.
+
+_Next: Stage 7 export (merge LoRA → GGUF)._

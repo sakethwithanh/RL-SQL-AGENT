@@ -15,6 +15,7 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
 | 20261212-baseline-qwen3-4b-2507 | Qwen/Qwen3-4B-Instruct-2507 | baseline | 72.0% | 100.0% | 92.3% | 0.84 s/q | 15 SQL ending in "." |
 | 20261212-sft-qwen3-1.7b | Qwen/Qwen3-1.7B + LoRA SFT | SFT | 56.7% | 100.0% | 83.3% | 0.31 s/q | format fixed; "no such column" 25→48 |
 | 20261213-grpo-tiny-qwen3-1.7b | SFT + GRPO 30 steps | GRPO | 61.3% | 100.0% | 84.7% | 0.29 s/q | 22 fixed / 8 broken vs SFT, McNemar p=0.016 |
+| 20261213-grpo-long-qwen3-1.7b | SFT + GRPO 300 steps | GRPO | **64.7%** | 100.0% | 89.3% | – | 43 fixed / 19 broken vs SFT, p=0.003; plateau after step 100 |
 
 ---
 
@@ -97,3 +98,13 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
 - **eval_300:** **61.3%** (184/300) vs SFT 56.7% (170). Format 100%, executable 84.7% (SFT 83.3%), mean reward 0.983. Empty-gold 61.5% (n=13). vs SFT: **22 fixed, 8 broken, exact McNemar p = 0.016**.
 - **Caveats:** one seed; only 60 training questions seen; part of the gain may come from shorter, simpler SQL (mean predicted SQL 105 → 92 chars).
 - **6.5 decision:** nothing to fix. Long run = same hyperparameters, 4 questions/step (less noisy updates), 300 steps (~1.1 epochs over the 1,061 kept).
+
+### 20261213-grpo-long-qwen3-1.7b · long GRPO run (Tasks 6.6–6.7)
+- **Code:** commit be31f6e · notebook `03b_grpo_long.ipynb` · start = SFT adapter · 1,061 filtered questions from the tiny run.
+- **Setup:** 300 steps × 4 questions × 8 answers (1,200 question visits ≈ 1.1 epochs), lr 5e-6 constant (5% warmup), beta 0, max 128 completion tokens. **100.4 min, ~19 s/step**, no resume needed. Checkpoints every 50 steps → private `rl-sql-qwen3-1.7b-grpo/checkpoints/`.
+- **Training curve (50-step means):** reward 0.883 → 0.969 → 1.059 → 1.064 → 1.086 → 1.128; match 0.54 → 0.75; `frac_reward_zero_std` 0.14 → 0.41 (more groups all-right/all-wrong as the model masters training questions → less learning signal); completion length 47 → 43 tokens; truncation < 1%.
+- **eval_300 curve:** step 100 **64.7%** · step 200 **65.3%** · step 300 **64.7%**. Executable 88.0 → 89.3 → 89.3%. **Exam accuracy plateaus after step 100 while training reward keeps rising** → later steps fit the training questions (second pass over them starts ~step 265), not general skill.
+- **Headline (step 300, chosen in advance):** **64.7%** (194/300), format 100%, executable 89.3%, sql_error 50 → 32 vs SFT. Empty-gold 76.9% (n=13).
+- **Significance (exact McNemar):** vs SFT 43 fixed / 19 broken, **p = 0.003**; vs untrained 48 / 18, **p = 0.0003**; vs tiny run 25 / 15, p = 0.15 (not significant).
+- **Rollouts (300 read by script, samples by eye):** every completion a single clean `final_answer` call; no reward hacking seen. Late errors are ordinary (wrong JOIN key, e.g. `account_id = customer_id`).
+- **Takeaways:** (1) execution reward fixed what SFT couldn't: +8.0 points and fewer SQL errors; (2) most of the gain arrives in the first ~100 steps (~35 min); (3) more steps on the same 1,061 questions don't transfer → for more gain we need more/new questions, not more steps.
