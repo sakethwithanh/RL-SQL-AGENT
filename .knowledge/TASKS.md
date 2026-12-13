@@ -114,11 +114,11 @@ Goal: RL improves the model past SFT (or we explain honestly why not).
   Done when: it trains a few steps; versions are pinned.
 - [x] **6.2 Reward adapters + rollout logger** · wrap rewards in the TRL signature; log 10 rollouts every N steps.
   Done when: a CPU test calls the wrappers with fake completions.
-- [ ] **6.3 Difficulty filter** · sample the SFT model 4× per train question; keep those it gets right 1–3 times out of 4.
+- [x] **6.3 Difficulty filter** · sample the SFT model 4× per train question; keep those it gets right 1–3 times out of 4.
   Done when: the filtered set is saved, with its size recorded.
-- [ ] **6.4 Tiny GRPO run** · ~20 steps.
+- [x] **6.4 Tiny GRPO run** · ~20 steps.
   Done when: seconds/step, peak memory and 10 read-through rollouts are recorded.
-- [ ] **6.5 Fix + tune** · patch any reward hacks seen; adjust LR, generations, length.
+- [x] **6.5 Fix + tune** · patch any reward hacks seen; adjust LR, generations, length.
   Done when: a second tiny run looks sane.
 - [ ] **6.6 Long GRPO run** · checkpoints to Hub every ~50 steps, resumable.
   Done when: planned steps are complete.

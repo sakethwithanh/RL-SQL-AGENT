@@ -298,4 +298,11 @@ uv run python -m sqlagent.audit   # → data/audit_all.jsonl, audit_suspects.jso
 - Tiny GRPO: 30 steps, 2 prompts × 8 generations per step, max 128 completion tokens, prompts ≤ 1,536 tokens (giant schemas dropped), MAX_LEN 3072, lr 5e-6, beta 0 (no KL), DAPO loss (TRL default), truncated completions masked, fp16, adamw_8bit.
 - Re-takes eval_300 greedy; uploads `runs/<date>-grpo-tiny-qwen3-1.7b/` (eval + filter + rollouts + log history) and adapter → private `<user>/rl-sql-qwen3-1.7b-grpo-tiny`.
 
-_Next: read the tiny run's rollouts and numbers (6.5)._
+- Result: filter kept 1,061 of 2,000 (81 min). Tiny GRPO → eval_300 61.3% (SFT 56.7%, McNemar p=0.016). No hacking in rollouts.
+
+### 6.6 Long GRPO run (Kaggle, `notebooks/03b_grpo_long.ipynb`)
+- Same start (SFT adapter), same hyperparameters, reuses `runs/20261213-grpo-tiny-qwen3-1.7b/grpo_filtered.jsonl`.
+- 300 steps × 4 questions × 8 answers. Checkpoint every 50 steps → private `<user>/rl-sql-qwen3-1.7b-grpo/checkpoints/` (adapter + optimizer + trainer state); partial logs → `rl-sql-runs/runs/<id>/partial/`. Re-running the notebook resumes from the last checkpoint.
+- Exam at steps 100/200/300 (`curve.json`); step 300 = headline.
+
+_Next: run 03b, then 6.7 analysis._

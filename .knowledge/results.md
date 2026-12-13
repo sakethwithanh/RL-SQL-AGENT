@@ -14,6 +14,7 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
 | 20261212-baseline-qwen3-1.7b-nothink | Qwen/Qwen3-1.7B (thinking off) | baseline | 54.7% | 90.3% | 86.7% | 0.37 s/q | 6 broken-JSON replies; mostly wrong results |
 | 20261212-baseline-qwen3-4b-2507 | Qwen/Qwen3-4B-Instruct-2507 | baseline | 72.0% | 100.0% | 92.3% | 0.84 s/q | 15 SQL ending in "." |
 | 20261212-sft-qwen3-1.7b | Qwen/Qwen3-1.7B + LoRA SFT | SFT | 56.7% | 100.0% | 83.3% | 0.31 s/q | format fixed; "no such column" 25→48 |
+| 20261213-grpo-tiny-qwen3-1.7b | SFT + GRPO 30 steps | GRPO | 61.3% | 100.0% | 84.7% | 0.29 s/q | 22 fixed / 8 broken vs SFT, McNemar p=0.016 |
 
 ---
 
@@ -87,3 +88,12 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
 - **vs baseline (54.7%, 164/300):** +6 questions net, but **45 fixed, 39 broken**. McNemar (45 vs 39): χ² ≈ 0.30, p ≈ 0.58 → **accuracy change not significant**. Format change is real (90.3% → 100%, 6 unparseable → 0).
 - **Error shift:** "no such column" **25 → 48**; "misuse of aggregate" 7 → 2. SFT copied Spider's *style* (T1/T2 aliases, snake_case guesses like `pet_type` for `PetType`) without improving schema grounding → more invented columns. Executable 86.7% → 83.3%.
 - **Takeaway:** SFT did its job (format) and nothing more. Grounding errors are exactly what the execution reward penalises → GRPO's job.
+
+### 20261213-grpo-tiny-qwen3-1.7b · difficulty filter + tiny GRPO (Tasks 6.3–6.5)
+- **Code:** commit 1c5e155 · notebook `03_grpo.ipynb` · start point = SFT adapter.
+- **Filter:** 2,000 pool questions (60 of 5,413 dropped for prompts > 1,536 tokens) × 4 samples at temperature 1.0. Pass accuracy 45.3 / 45.7 / 47.1 / 45.9%. Histogram (#correct of 4 → questions): 0→554, 1→351, 2→343, 3→367, 4→385. **Kept 1,061 (53%).** Took **81 min** (estimate was 40), so the long run reuses this list instead of refiltering.
+- **Tiny GRPO:** 30 steps × 2 questions × 8 answers, lr 5e-6, beta 0, max 128 completion tokens. **6.1 min (12 s/step).** `frac_reward_zero_std` 0 on most steps (filter works). Format reward ≈ 0.2 throughout; match reward noisy 0.13–0.88 per step (only 2 questions/step). Completion length 58 → ~40 tokens. 2 steps with 12–19% truncated completions.
+- **Rollouts (60 read):** no reward hacking seen. All completions are a single clean `final_answer` call. Errors are ordinary wrong tables (e.g. `avg(UnitPrice) FROM ALBUM`).
+- **eval_300:** **61.3%** (184/300) vs SFT 56.7% (170). Format 100%, executable 84.7% (SFT 83.3%), mean reward 0.983. Empty-gold 61.5% (n=13). vs SFT: **22 fixed, 8 broken, exact McNemar p = 0.016**.
+- **Caveats:** one seed; only 60 training questions seen; part of the gain may come from shorter, simpler SQL (mean predicted SQL 105 → 92 chars).
+- **6.5 decision:** nothing to fix. Long run = same hyperparameters, 4 questions/step (less noisy updates), 300 steps (~1.1 epochs over the 1,061 kept).
