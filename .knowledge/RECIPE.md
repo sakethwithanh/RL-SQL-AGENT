@@ -307,4 +307,10 @@ uv run python -m sqlagent.audit   # → data/audit_all.jsonl, audit_suspects.jso
 
 - Result: 100 min, eval_300 64.7% at step 300 (64.7 / 65.3 / 64.7 at 100/200/300). vs SFT p = 0.003.
 
-_Next: Stage 7 export (merge LoRA → GGUF)._
+### 7. Export (Kaggle, `notebooks/05_export_gguf.ipynb`)
+- Load Qwen3-1.7B in **16-bit** + final GRPO adapter (repo root of `<user>/rl-sql-qwen3-1.7b-grpo` = step 300); 20-question sanity check.
+- `model.save_pretrained_gguf(..., quantization_method=['q4_k_m', 'q8_0'])` (Unsloth builds llama.cpp, merges LoRA).
+- Load q4_k_m with **llama-cpp-python on CPU** (`sqlagent.generate.wrap_llama_cpp`: HF chat template text → greedy) and re-take eval_300.
+- Push GGUF files + model card to **public** `<user>/rl-sql-qwen3-1.7b-GGUF`; exam → `rl-sql-runs/runs/<date>-gguf-q4_k_m-qwen3-1.7b`.
+
+_Next: run 05, then Stage 8 demo._

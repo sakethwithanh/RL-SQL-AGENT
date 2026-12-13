@@ -79,6 +79,25 @@ def wrap_model(
     return generate
 
 
+def wrap_llama_cpp(llm, tok, max_new_tokens: int = 256, chat_template_kwargs: dict | None = None):
+    """Wrap a llama-cpp-python `Llama` (a GGUF file, CPU) as a GenerateFn.
+
+    The prompt text is built with the Hugging Face tokenizer's chat template, exactly as in
+    training and eval, so the GGUF model sees the same prompt. Greedy (temperature 0).
+    """
+    kw = chat_template_kwargs or {}
+
+    def generate(batch: list[list[dict]]) -> list[str]:
+        replies = []
+        for messages in batch:
+            text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, **kw)
+            out = llm(text, max_tokens=max_new_tokens, temperature=0.0, top_k=1, stop=["<|im_end|>", "<|endoftext|>"])
+            replies.append(out["choices"][0]["text"])
+        return replies
+
+    return generate
+
+
 def free_generator(generate) -> None:
     """Release GPU memory before loading the next model."""
     import torch
