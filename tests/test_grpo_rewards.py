@@ -172,3 +172,14 @@ def test_to_grpo_row_renders_prompt_like_eval_and_keeps_scoring_columns():
     assert "Who is French?" in row["prompt"] and GOLD not in row["prompt"]  # never leak the answer
     assert {k: row[k] for k in ("id", "db_id", "question", "gold_sql")} == {
         "id": "train_1", "db_id": "music", "question": "Who is French?", "gold_sql": GOLD}
+
+
+def test_works_without_trainer_state(spider_dir, tmp_path):
+    """Unsloth patches GRPOTrainer; if its copy doesn't pass trainer_state, rewards and logging must still work."""
+    log = tmp_path / "rollouts.jsonl"
+    rewards = SQLRewards(spider_dir, log_path=log, log_every=2, n_log=1)
+    for _ in range(4):  # call count stands in for the step: logs at calls 0 and 2
+        out = run_all(rewards, [RIGHT, WRONG], trainer_state=None)
+        assert out["match_reward"] == [MATCH_REWARD, 0.0]
+    assert len(log.read_text().splitlines()) == 2
+    assert rewards._cache == {}  # cleared after every batch, so memory can't grow

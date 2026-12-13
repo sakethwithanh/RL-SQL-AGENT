@@ -110,7 +110,7 @@ Goal: find wrong gold answers in the GRPO pool, measure how reliable the detecti
 ## Stage 6: GRPO single-turn ☁️
 Goal: RL improves the model past SFT (or we explain honestly why not).
 
-- [ ] **6.1 Run the official Unsloth GRPO notebook unchanged** 📝 on a Kaggle T4.
+- [~] **6.1 Run the official Unsloth GRPO notebook unchanged** _(replaced by our own tiny run in `03_grpo.ipynb`, same as 5.2)_ 📝 on a Kaggle T4.
   Done when: it trains a few steps; versions are pinned.
 - [x] **6.2 Reward adapters + rollout logger** · wrap rewards in the TRL signature; log 10 rollouts every N steps.
   Done when: a CPU test calls the wrappers with fake completions.

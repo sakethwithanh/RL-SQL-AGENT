@@ -292,4 +292,10 @@ uv run python -m sqlagent.audit   # → data/audit_all.jsonl, audit_suspects.jso
 
 **Check:** `tests/test_grpo_rewards.py` 12 passed; 4 deliberate bugs all caught. 257 tests total.
 
-_Next: 6.3 difficulty filter._
+### 6.3–6.4 Difficulty filter + tiny GRPO (`notebooks/03_grpo.ipynb`, one Save Version run)
+- Loads Qwen3-1.7B 4-bit + LoRA, copies the SFT adapter weights from `<user>/rl-sql-qwen3-1.7b-sft` (asserts 0 missing LoRA keys and ≥90% format on 20 questions).
+- Filter: 2,000 random pool questions (seed 13) × 4 samples (temperature 1.0) → keep 1–3 correct (`sqlagent.difficulty`).
+- Tiny GRPO: 30 steps, 2 prompts × 8 generations per step, max 128 completion tokens, lr 5e-6, beta 0 (no KL), DAPO loss (TRL default), truncated completions masked, fp16, adamw_8bit.
+- Re-takes eval_300 greedy; uploads `runs/<date>-grpo-tiny-qwen3-1.7b/` (eval + filter + rollouts + log history) and adapter → private `<user>/rl-sql-qwen3-1.7b-grpo-tiny`.
+
+_Next: read the tiny run's rollouts and numbers (6.5)._

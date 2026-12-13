@@ -67,6 +67,7 @@ class SQLRewards:
         self._cache: dict[tuple[str, str, str], RewardBreakdown] = {}
         self._cache_step: int | None = None
         self._logged_steps: set[int] = set()
+        self._n_batches = 0  # stands in for the step if the trainer doesn't pass trainer_state
 
         def format_reward(completions, db_id, gold_sql, trainer_state=None, **kw):
             return [b.format for b in self._score_all(completions, db_id, gold_sql, trainer_state)]
@@ -76,7 +77,12 @@ class SQLRewards:
 
         def match_reward(completions, db_id, gold_sql, trainer_state=None, **kw):
             parts = self._score_all(completions, db_id, gold_sql, trainer_state)
-            self._maybe_log(completions, db_id, gold_sql, parts, trainer_state, kw.get("question"))
+            step = getattr(trainer_state, "global_step", None)
+            self._maybe_log(completions, db_id, gold_sql, parts, self._n_batches if step is None else step,
+                            kw.get("question"))
+            self._n_batches += 1
+            if step is None:  # no step to key the cache on: match_reward runs last, so clear here
+                self._cache.clear()
             return [b.match for b in parts]
 
         self.funcs = [format_reward, executes_reward, match_reward]
@@ -99,9 +105,8 @@ class SQLRewards:
 
     # ---- rollout logger ----
 
-    def _maybe_log(self, completions, db_ids, gold_sqls, parts, trainer_state, questions) -> None:
-        step = getattr(trainer_state, "global_step", None)
-        if self.log_path is None or step is None or step % self.log_every or step in self._logged_steps:
+    def _maybe_log(self, completions, db_ids, gold_sqls, parts, step, questions) -> None:
+        if self.log_path is None or step % self.log_every or step in self._logged_steps:
             return
         self._logged_steps.add(step)
         rng = random.Random(self.seed * 1_000_003 + step)

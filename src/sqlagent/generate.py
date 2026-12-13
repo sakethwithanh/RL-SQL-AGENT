@@ -35,7 +35,15 @@ def make_hf_generator(
     return wrap_model(model, tok, max_new_tokens=max_new_tokens, chat_template_kwargs=chat_template_kwargs)
 
 
-def wrap_model(model, tok, max_new_tokens: int = 256, chat_template_kwargs: dict | None = None):
+def wrap_model(
+    model,
+    tok,
+    max_new_tokens: int = 256,
+    chat_template_kwargs: dict | None = None,
+    do_sample: bool = False,   # True only for sampling-based uses (difficulty filter); eval stays greedy
+    temperature: float = 1.0,
+    top_p: float = 1.0,
+):
     """Turn an already-loaded (model, tokenizer), e.g. one just trained in this notebook, into a GenerateFn."""
     import torch
 
@@ -44,6 +52,11 @@ def wrap_model(model, tok, max_new_tokens: int = 256, chat_template_kwargs: dict
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     template_kwargs = chat_template_kwargs or {}
+    decoding = (
+        dict(do_sample=True, temperature=temperature, top_p=top_p, top_k=None)
+        if do_sample
+        else dict(do_sample=False, temperature=None, top_p=None, top_k=None)  # greedy, silence sampling warnings
+    )
 
     def generate(batch: list[list[dict]]) -> list[str]:
         texts = [
@@ -55,7 +68,7 @@ def wrap_model(model, tok, max_new_tokens: int = 256, chat_template_kwargs: dict
             out = model.generate(
                 **enc,
                 max_new_tokens=max_new_tokens,
-                do_sample=False, temperature=None, top_p=None, top_k=None,  # greedy, silence sampling warnings
+                **decoding,
                 pad_token_id=tok.pad_token_id,
             )
         new_tokens = out[:, enc["input_ids"].shape[1]:]  # drop the prompt, keep only the reply
