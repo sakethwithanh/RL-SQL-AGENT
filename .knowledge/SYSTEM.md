@@ -33,8 +33,8 @@ flowchart LR
 
     subgraph TRAIN["Stages 4–6 · Training ☁️ Kaggle"]
         BASE["Base model<br/>Qwen3-1.7B (54.7% baseline)"]:::done
-        SFT["SFT<br/>learn format"]:::planned
-        GRPO["GRPO<br/>learn correctness"]:::planned
+        SFT["SFT (LoRA adapter)<br/>format 100%, 56.7%"]:::done
+        GRPO["GRPO<br/>learn correctness"]:::wip
         EVAL["eval.py + generate.py<br/>exec accuracy"]:::done
         BASE --> SFT --> GRPO
     end
@@ -92,7 +92,9 @@ flowchart LR
 | Rewards | `src/sqlagent/rewards.py` | ✅ | `score(text, db, gold_sql) -> RewardBreakdown(format, executes, match, reason, total)`; max 1.4; gold cached (`lru_cache`); `efficiency_penalty()` for multi-turn | `tests/test_rewards.py` (26, full anti-hacking checklist) + 3 mutation checks |
 | Eval | `src/sqlagent/eval.py`, `src/sqlagent/generate.py` | ✅ | `evaluate(examples, generate_fn, spider_dir, batch_size, mode)` → records + summary (exec acc, format, parsed, executable, mean reward, s/q, reasons, empty vs non-empty gold); `save_run()`; `make_hf_generator()` greedy fp16 HF wrapper (Kaggle only) | `tests/test_eval.py` (11, fake models incl. oracle on real eval_300) |
 | SFT data | `src/sqlagent/sft_data.py` → `data/sft_train.jsonl`, `data/grpo_pool.jsonl` | ✅ | 2,000 SFT conversations (stratified, seed 7, all 146 DBs) + **disjoint** GRPO pool of 5,413 (no broken/empty/huge golds) | `tests/test_sft_data.py` (8) |
-| SFT run | `notebooks/02_sft` | ⬜ 5.2–5.4 | format warm-up on Qwen3-1.7B | – |
+| SFT run | `notebooks/02_sft.ipynb`, `src/sqlagent/sft_format.py` | ✅ | Unsloth 4-bit QLoRA on Qwen3-1.7B, completion-only loss, 125 steps; adapter → private HF `rl-sql-qwen3-1.7b-sft`; eval_300 56.7%, format 100% | `tests/test_sft_format.py` |
+| Audit (Stage A) | `src/sqlagent/audit.py`, `notebooks/A1_audit_predictions.ipynb` | 🚧 A.1–A.2 done | cross-model agreement on the GRPO pool → suspect gold answers (612 suspects, 98 strong with 3 voters) | `tests/test_audit.py` |
+| GRPO rewards | `src/sqlagent/grpo_rewards.py` | ✅ | `SQLRewards(spider_dir).funcs` = format / executes / match reward functions in TRL's signature (one execution per completion per step); rollout logger (n random rollouts every k steps → JSONL); `to_grpo_row()` renders the eval prompt | `tests/test_grpo_rewards.py` (12) |
 | GRPO run | `notebooks/03_grpo` | ⬜ 6.x | RL training | – |
 | Export | `notebooks/05_export_gguf` | ⬜ 7.x | 4-bit GGUF | – |
 | Demo | `app/` | ⬜ 8.x | LangGraph agent + Gradio | – |

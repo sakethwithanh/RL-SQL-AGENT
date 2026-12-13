@@ -259,4 +259,37 @@ uv run python -m sqlagent.sft_data     # SFT 2000 / 146 DBs (~419 tokens median,
 ```
 **Check:** `tests/test_sft_data.py` 8 passed (incl. first 200 SFT answers score 1.4). 220 tests total.
 
-_Next: 5.2 run the official Unsloth SFT notebook unchanged on Kaggle._
+### 5.2–5.4 SFT on Kaggle (`notebooks/02_sft.ipynb`)
+Import from GitHub, GPU T4 x2, Internet on, tick `HF_TOKEN`. Cell 4: `SMOKE = True` first (10 steps, 20 eval questions, ~5 min), then `SMOKE = False` (1 epoch = 125 steps + all 300 questions, ~20 min). Prefer **Save Version → Save & Run All** for the real run (runs offline); cancel any duplicate queued version.
+- `pip install unsloth` → unsloth 2026.12.8 (works on Kaggle Python 3.13; pins transformers 5.18.0, trl 1.19.0, peft 0.21.2).
+- Recipe: Qwen/Qwen3-1.7B 4-bit, LoRA r16 α32 on q/k/v/o/gate/up/down, lr 2e-4, batch 4×4, fp16, completion-only loss, `enable_thinking=False`, prompts rendered by `sft_format.to_prompt_completion` (same as eval).
+- Uploads: adapter → private `<user>/rl-sql-qwen3-1.7b-sft` (+ `train_config.json` with losses); eval run → `<user>/rl-sql-runs/runs/<date>-sft-qwen3-1.7b`.
+
+**Check (2026-12-12):** loss ~1.24 → ~0.14; peak GPU 8.9 GB (smoke); eval_300 56.7% exec acc, 100% strict format, 83.3% executable.
+
+---
+
+## Stage A · Audit the training answer key
+
+### A.1 Predictions (`notebooks/A1_audit_predictions.ipynb`)
+Save Version (background, ~3.5 h for 3 models; `RUN_ONLY` to run a subset). Each model answers all 5,413 `data/grpo_pool.jsonl` questions (greedy) and uploads `runs/<date>-audit-<model>/` to `<user>/rl-sql-runs` as soon as it finishes.
+
+### A.2 Flag suspects
+Pull `runs/*-audit-*` (curl as in 4.4), then:
+```bash
+uv run python -m sqlagent.audit   # → data/audit_all.jsonl, audit_suspects.jsonl, audit_controls.jsonl
+```
+**Check (2026-12-12, 3 voters):** gold_supported 4,307 · no_consensus 494 · contested 184 · medium 330 · strong 98 (612 suspects).
+
+---
+
+## Stage 6 · GRPO
+
+### 6.2 Reward adapters + rollout logger
+`src/sqlagent/grpo_rewards.py` (signature read from TRL 1.19.0 source: `f(prompts, completions, completion_ids, <dataset columns>, trainer_state, log_extra, log_metric) -> list[float|None]`):
+- `SQLRewards(spider_dir, log_path, log_every, n_log).funcs` → `[format_reward, executes_reward, match_reward]`; TRL sums them and logs each.
+- `to_grpo_row(example, tokenizer, {"enable_thinking": False})` → `{prompt, id, db_id, question, gold_sql}`.
+
+**Check:** `tests/test_grpo_rewards.py` 12 passed; 4 deliberate bugs all caught. 257 tests total.
+
+_Next: 6.3 difficulty filter._

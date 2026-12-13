@@ -112,7 +112,7 @@ Goal: RL improves the model past SFT (or we explain honestly why not).
 
 - [ ] **6.1 Run the official Unsloth GRPO notebook unchanged** 📝 on a Kaggle T4.
   Done when: it trains a few steps; versions are pinned.
-- [ ] **6.2 Reward adapters + rollout logger** · wrap rewards in the TRL signature; log 10 rollouts every N steps.
+- [x] **6.2 Reward adapters + rollout logger** · wrap rewards in the TRL signature; log 10 rollouts every N steps.
   Done when: a CPU test calls the wrappers with fake completions.
 - [ ] **6.3 Difficulty filter** · sample the SFT model 4× per train question; keep those it gets right 1–3 times out of 4.
   Done when: the filtered set is saved, with its size recorded.
