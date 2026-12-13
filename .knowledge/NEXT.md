@@ -10,7 +10,8 @@
 2. **Run 05 export** on Kaggle (~1.5 h) → check GGUF CPU accuracy vs 64.7%, CPU s/question.
 3. **Stage 8 demo:** LangGraph agent + Gradio on a free HF Space, using the q4_k_m GGUF and `sqlagent.generate.wrap_llama_cpp`.
 4. Stage A: user labels (A.3) → A.4 precision + publish → A.5 cleaned-pool GRPO ablation.
-5. Posts #2–#4, README write-up. Optional: Qwen3-4B with the same recipe if quota allows.
+5. **Final exam on all 1,034 dev questions** (not just 300) for every model: untrained, SFT, SFT-compare A/B, GRPO. ~5 min per model on GPU (0.3 s/q). 300 → ±5.5 points margin; 1,034 → ±3. Optionally the sealed Spider test (2,147) once, at the very end.
+6. Posts #2–#4, README write-up. Optional: Qwen3-4B with the same recipe if quota allows.
 
 ## GPU used this week (approx.)
 A1 audit ~3 h · SFT ~0.5 h · GRPO tiny ~1.7 h · GRPO long ~2 h · misc ~1 h → **~8 h of ~30 h**.
