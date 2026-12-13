@@ -39,3 +39,6 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+
+# hand-labelling page (rebuild with `python -m sqlagent.label_page`)
+data/label/*.html

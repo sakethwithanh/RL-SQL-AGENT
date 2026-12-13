@@ -100,7 +100,7 @@ Goal: find wrong gold answers in the GRPO pool, measure how reliable the detecti
 - [x] **A.2 Flag suspects** 💻 · `audit.py`: per question compare gold vs each model's result; flag when ≥2 models agree with each other but not with gold; label difference type (`other / subset / superset / different_columns / duplicates_only / degenerate`); rank likely-real errors first.
   Done when: flag list saved + counts by type; tests pass. Done 2026-12-12 with 3 voters: 612 suspects (98 strong). Re-run after A.2b adds the 4th voter.
 - [ ] **A.2b 4th, non-Qwen voter** ☁️ · all 3 voters are Qwen (correlated errors). Add a different-family model (e.g. Phi-4-mini / SmolLM3; check licence + T4 fit) to A.1.
-- [ ] **A.3 Audit tool + human labels** 💻📝 · simple local page: question, schema, gold SQL + result, model SQL + result → label `gold_wrong / model_wrong / ambiguous / both_ok`. You label ~100 flagged + ~50 random controls.
+- [~] **A.3 Audit tool + human labels** (page built: `python -m sqlagent.label_page` → 60 strong + 40 medium + 50 controls, seed 7, shuffled; labels pending) 💻📝 · simple local page: question, schema, gold SQL + result, model SQL + result → label `gold_wrong / model_wrong / ambiguous / both_ok`. You label ~100 flagged + ~50 random controls.
   Done when: labels saved.
 - [ ] **A.4 Measure + publish** 💻🤗 · precision of the flag, error typology with examples, estimated noise rate; publish HF dataset (CC BY-SA 4.0, attribution).
   Done when: numbers in `results.md`, dataset public, post draft.

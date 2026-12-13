@@ -1,0 +1,752 @@
+[
+ {
+  "id": "train_01374",
+  "stratum": "strong",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_03014",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_06822",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_01579",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_06744",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_00446",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_02365",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_05338",
+  "stratum": "strong",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_03620",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_03134",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_02619",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_03139",
+  "stratum": "medium",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_02799",
+  "stratum": "medium",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_05022",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_05897",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_01945",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_01975",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_03384",
+  "stratum": "medium",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_05684",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_04961",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_02901",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_01422",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_02312",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_00133",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_01232",
+  "stratum": "medium",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_00580",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_00890",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_06001",
+  "stratum": "medium",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_00433",
+  "stratum": "strong",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_06485",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_00063",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_02523",
+  "stratum": "strong",
+  "diff_type": "subset"
+ },
+ {
+  "id": "train_03054",
+  "stratum": "medium",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_04440",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_00390",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_03163",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_05747",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_05075",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_00865",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_02776",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_03373",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_04373",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_01305",
+  "stratum": "medium",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_00623",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_00567",
+  "stratum": "medium",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_01128",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_01144",
+  "stratum": "strong",
+  "diff_type": "superset"
+ },
+ {
+  "id": "train_06330",
+  "stratum": "strong",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_00450",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_02518",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_00624",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_03863",
+  "stratum": "medium",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_00185",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_02970",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_05627",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_04539",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_03072",
+  "stratum": "medium",
+  "diff_type": "duplicates_only"
+ },
+ {
+  "id": "train_03471",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_00044",
+  "stratum": "medium",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_01553",
+  "stratum": "strong",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_06239",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_06919",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_05193",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_01448",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_03720",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_01175",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_04007",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_03710",
+  "stratum": "medium",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_06677",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_00707",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_06497",
+  "stratum": "strong",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_06547",
+  "stratum": "medium",
+  "diff_type": "duplicates_only"
+ },
+ {
+  "id": "train_06562",
+  "stratum": "medium",
+  "diff_type": "duplicates_only"
+ },
+ {
+  "id": "train_03614",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_01464",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_06850",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_06913",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_00810",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_03453",
+  "stratum": "medium",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_03363",
+  "stratum": "medium",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_05970",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_01066",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_05690",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_04572",
+  "stratum": "strong",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_06328",
+  "stratum": "medium",
+  "diff_type": "superset"
+ },
+ {
+  "id": "train_05544",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_04447",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_04794",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_06359",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_01772",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_00727",
+  "stratum": "strong",
+  "diff_type": "subset"
+ },
+ {
+  "id": "train_01694",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_03423",
+  "stratum": "strong",
+  "diff_type": "subset"
+ },
+ {
+  "id": "train_06254",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_00531",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_05443",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_04795",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_00760",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_02358",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_01918",
+  "stratum": "medium",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_04100",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_03254",
+  "stratum": "medium",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_01533",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_02293",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_06616",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_06406",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_05850",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_07225",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_02361",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_03510",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_05027",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_04823",
+  "stratum": "medium",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_03628",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_06756",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_06191",
+  "stratum": "medium",
+  "diff_type": "superset"
+ },
+ {
+  "id": "train_06775",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_00363",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_00839",
+  "stratum": "strong",
+  "diff_type": "duplicates_only"
+ },
+ {
+  "id": "train_00537",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_02019",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_05625",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_02020",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_03008",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_02121",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_03355",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_05621",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_02096",
+  "stratum": "strong",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_05866",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_06560",
+  "stratum": "strong",
+  "diff_type": "duplicates_only"
+ },
+ {
+  "id": "train_01045",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_03693",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_03576",
+  "stratum": "strong",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_00367",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_03962",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_06416",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_05680",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_02428",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_00626",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_04923",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_06512",
+  "stratum": "strong",
+  "diff_type": "subset"
+ },
+ {
+  "id": "train_06520",
+  "stratum": "medium",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_00509",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_02857",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_05832",
+  "stratum": "control",
+  "diff_type": null
+ },
+ {
+  "id": "train_03512",
+  "stratum": "strong",
+  "diff_type": "subset"
+ },
+ {
+  "id": "train_05317",
+  "stratum": "strong",
+  "diff_type": "other"
+ },
+ {
+  "id": "train_01770",
+  "stratum": "medium",
+  "diff_type": "degenerate"
+ },
+ {
+  "id": "train_00106",
+  "stratum": "medium",
+  "diff_type": "superset"
+ },
+ {
+  "id": "train_00568",
+  "stratum": "strong",
+  "diff_type": "different_columns"
+ },
+ {
+  "id": "train_03809",
+  "stratum": "control",
+  "diff_type": null
+ }
+]
