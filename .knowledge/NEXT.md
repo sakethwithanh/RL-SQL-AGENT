@@ -10,7 +10,7 @@
 ## Do next, in order
 1. **Run `03c`** on Kaggle (~3 h). Add the `02b` notebook output as input (has Run B's epoch-1 adapter); otherwise it retrains (+45 min).
 2. Pick the best model (dev-1,034 numbers) → update `05_export_gguf.ipynb` to load it → run export.
-3. **Stage 8 demo:** LangGraph agent + Gradio on a free HF Space (q4_k_m GGUF + `sqlagent.generate.wrap_llama_cpp`).
+3. **Stage 8 demo:** agent + UI are built (`src/sqlagent/agent.py`, `app/app.py`). After export: test locally with the real GGUF, then `uv run python app/build_space.py --push` (public Space; ask the user first).
 4. Stage A: labels (A.3) → A.4 precision + publish → A.5 cleaned-vs-full ablation.
 5. Dev-1,034 exam for the remaining models (untrained, SFT, GRPO-long, A) for the final table; optional sealed test once.
 6. Posts #2–#4 (the SFT-vs-RL comparison is the strongest post), README.

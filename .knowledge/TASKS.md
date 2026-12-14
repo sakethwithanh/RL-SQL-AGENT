@@ -139,9 +139,9 @@ Goal: RL improves the model past SFT (or we explain honestly why not).
 - [ ] **7.3 Model card** · task, data, recipe, eval table, limitations, licence.
 
 ## Stage 8: Demo 💻🤗
-- [ ] **8.1 LangGraph agent** · `app/agent.py` loop with the local GGUF.
+- [~] **8.1 LangGraph agent** · built 2026-12-14 as `src/sqlagent/agent.py` (generate → run SQL → on error show it to the model and retry, max 3 turns; same prompt as training), 6 tests. Waiting for the GGUF for the 3-question local check.
   Done when: it answers 3 questions end-to-end locally.
-- [ ] **8.2 Gradio UI** · DB picker, question box, step-by-step tool calls, final SQL + table.
+- [~] **8.2 Gradio UI** · `app/app.py` built + smoke-tested with a fake model (`DEMO_FAKE_MODEL=1`). `app/build_space.py` assembles `app/dist/` (6 Spider dev DBs, example questions, pinned requirements, Space README with Spider credit); `--push` uploads to the **public** Space `sakethwithanH/rl-sql-agent`.
 - [ ] **8.3 Deploy Space** · free CPU.
   Done when: the public URL works and a reply takes < ~30 s.
 - [ ] **8.4 Post #5** 📝

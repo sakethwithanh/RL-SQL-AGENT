@@ -42,3 +42,6 @@ dist/
 
 # hand-labelling page (rebuild with `python -m sqlagent.label_page`)
 data/label/*.html
+
+# built HF Space folder (contains Spider databases; never commit)
+app/dist/
