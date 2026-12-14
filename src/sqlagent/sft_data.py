@@ -50,6 +50,15 @@ def build_splits(rows: list[dict], profile: dict[str, dict], n_sft: int = SFT_SI
     return [to_sft_example(r) for r in sft_rows], grpo_rows
 
 
+def all_sft_examples(rows: list[dict], profile: dict[str, dict]) -> list[dict]:
+    """Every train question with a working answer key, as SFT conversations.
+
+    Used only by the SFT-only control experiment (Task 6.9: "traditional training on all data"),
+    not by the main recipe.
+    """
+    return [to_sft_example(r) for r in rows if profile[r["id"]]["ok"]]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build SFT examples and the GRPO question pool.")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))

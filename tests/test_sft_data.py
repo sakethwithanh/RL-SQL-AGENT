@@ -7,7 +7,7 @@ import pytest
 
 from sqlagent.parsing import parse_tool_call
 from sqlagent.prompts import SYSTEM_PROMPT_SINGLE
-from sqlagent.sft_data import assistant_reply, build_splits, to_sft_example
+from sqlagent.sft_data import all_sft_examples, assistant_reply, build_splits, to_sft_example
 
 
 def row(i, db="a", gold="SELECT 1"):
@@ -110,3 +110,11 @@ def test_real_split_sizes_and_sft_answers_score_full_marks():
         gold = json.loads(reply)["args"]["sql"]
         r = score(reply, db_path(Path("data/raw/spider_data"), e["db_id"]), gold)
         assert r.total == pytest.approx(MAX_REWARD), e["id"]
+
+
+def test_all_sft_examples_keeps_every_working_gold_including_empty_ones():
+    rows = [row(i) for i in range(5)]
+    profile = {p["id"]: p for p in [prof(0), prof(1, ok=False), prof(2, n_rows=0), prof(3, n_rows=50_000), prof(4)]}
+    out = all_sft_examples(rows, profile)
+    assert [e["id"] for e in out] == ["train_00000", "train_00002", "train_00003", "train_00004"]
+    assert out[0]["messages"][-1]["role"] == "assistant"
