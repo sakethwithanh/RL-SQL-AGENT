@@ -16,6 +16,8 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
 | 20261212-sft-qwen3-1.7b | Qwen/Qwen3-1.7B + LoRA SFT | SFT | 56.7% | 100.0% | 83.3% | 0.31 s/q | format fixed; "no such column" 25→48 |
 | 20261213-grpo-tiny-qwen3-1.7b | SFT + GRPO 30 steps | GRPO | 61.3% | 100.0% | 84.7% | 0.29 s/q | 22 fixed / 8 broken vs SFT, McNemar p=0.016 |
 | 20261213-grpo-long-qwen3-1.7b | SFT + GRPO 300 steps | GRPO | **64.7%** | 100.0% | 89.3% | – | 43 fixed / 19 broken vs SFT, p=0.003; plateau after step 100 |
+| 20261214-sftcmp-same-questions-qwen3-1.7b | SFT + more SFT on GRPO's 1,061 questions | SFT control A | 63.3% (best, epoch 2) | 100.0% | 84.7% | 0.29 s/q | vs GRPO-long: 20 / 24, p=0.65 (tie) |
+| 20261214-sftcmp-all-data-qwen3-1.7b | base + SFT on all 8,656 train | SFT control B | **68.3%** (best, epoch 1) | 100.0% | 88.3% | – | vs GRPO-long: 37 / 26, p=0.21 (not significant) |
 
 ---
 
@@ -108,3 +110,21 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
 - **Significance (exact McNemar):** vs SFT 43 fixed / 19 broken, **p = 0.003**; vs untrained 48 / 18, **p = 0.0003**; vs tiny run 25 / 15, p = 0.15 (not significant).
 - **Rollouts (300 read by script, samples by eye):** every completion a single clean `final_answer` call; no reward hacking seen. Late errors are ordinary (wrong JOIN key, e.g. `account_id = customer_id`).
 - **Takeaways:** (1) execution reward fixed what SFT couldn't: +8.0 points and fewer SQL errors; (2) most of the gain arrives in the first ~100 steps (~35 min); (3) more steps on the same 1,061 questions don't transfer → for more gain we need more/new questions, not more steps.
+
+### 20261214-sftcmp-* · traditional-training comparison (Task 6.9)
+- **Code:** commit d4f62b9 · notebook `02b_sft_compare.ipynb` · same SFT settings as Task 5.4 (QLoRA r16, lr 2e-4 linear, batch 16, completion-only loss, fp16, max_len 3072, seed 3407). Exam = eval_300, greedy, after every epoch.
+- **A · same questions:** start = SFT adapter, SFT on the 1,061 GRPO-filtered questions (gold SQL as target), 3 epochs = 201 steps, **13.4 min**. Loss 0.12 → 0.025.
+  - eval_300 per epoch: **62.7% · 63.3% · 62.7%** (188 / 190 / 188). Executable 84.0 / 84.7 / 83.0%.
+  - vs SFT start (epoch 2): 36 fixed / 16 broken, p = 0.008 → real gain.
+  - vs GRPO-long (194/300): GRPO 24 fixed / 20 broken vs A epoch 2, **p = 0.65 → tie**.
+- **B · all data:** start = base model, SFT on all 8,656 usable train questions, 2 epochs = 1,082 steps, **83.2 min**. Loss 1.40 → 0.029.
+  - eval_300 per epoch: **68.3% · 68.0%** (205 / 204). Executable 88.3%. Empty-gold 100% / 92.3% (n=13).
+  - vs GRPO-long: B epoch 1 37 fixed / 26 broken, **p = 0.21 → B ahead by 3.6 points, not significant** on 300 questions.
+  - vs SFT (56.7%): 55 / 20, p = 0.0001.
+  - Adapter not uploaded by the notebook; checkpoints are in the Kaggle version's output (`/kaggle/working/sftcmp_all-data/checkpoint-541` = epoch 1).
+- **Findings:**
+  1. On the **same questions**, GRPO and ordinary SFT end up level (64.7% vs 63.3%, p = 0.65). Most of the earlier gain came from *which* questions (the difficulty filter), not from RL itself.
+  2. **More data beats the method:** plain SFT on all 8,656 questions (68.3%) is ahead of GRPO on 1,061 questions (64.7%). Our GRPO only ever saw ~12% of train.
+  3. GRPO still needs less: only the gold *result*, never the gold SQL (relevant because some Spider train keys look wrong, Stage A).
+  4. Both A and B plateau after epoch 1, like GRPO after step 100.
+- **Next (6.10):** the fair RL test is GRPO **on top of B** (standard SFT → RL recipe): notebook `03c_grpo_on_sftall.ipynb`, with a full dev-1,034 exam.

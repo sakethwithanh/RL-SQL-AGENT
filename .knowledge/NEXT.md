@@ -1,18 +1,19 @@
-# Next session (written 2026-12-13)
+# Next session (updated 2026-12-14)
 
 ## Where we stopped
-- GRPO long run done: **64.7%** on eval_300 (SFT 56.7%, untrained 54.7%; vs SFT p = 0.003). Plateau after step 100.
-- Export notebook `05_export_gguf.ipynb` is built and pushed but **not run yet**. It publishes the GGUF **publicly**.
-- A.3 labelling page built: open `data/label/audit_label.html` (rebuild: `uv run python -m sqlagent.label_page`), label 150 cards, save the download as `data/label/audit_labels.json`.
+- eval_300: untrained 54.7% · SFT 56.7% · GRPO-long **64.7%** · control A (more SFT, same 1,061 questions) 63.3% · control B (SFT on all 8,656) **68.3%**.
+- Finding: on the same questions GRPO ≈ SFT (p = 0.65); more data (B) is ahead of our GRPO (p = 0.21, not significant on 300).
+- `03c_grpo_on_sftall.ipynb` built, **not run**: GRPO on top of B → the real "does RL add value?" test, plus a dev-1,034 exam.
+- Export notebook `05_export_gguf.ipynb` built, not run (publishes the GGUF **publicly**). It loads the old GRPO adapter: point it at the best model before running.
+- A.3 labelling page: `data/label/audit_label.html` → save download as `data/label/audit_labels.json`.
 
 ## Do next, in order
-1. **6.9 SFT-only comparison** (user request): build `notebooks/02b_sft_compare.ipynb` (plan in TASKS.md 6.9), run on Kaggle (~1.5 h). Can run right after or before export.
-2. **GRPO with more questions:** filter the remaining 3,413 pool questions (~2.5 h; ~53% expected to pass → ~1,800 more) and run GRPO on all ~2,900 from the SFT adapter (~3 h). Goal: get past the 64.7% plateau (the long run only ever saw 1,061 questions). Export the better model.
-3. **Run 05 export** on Kaggle (~1.5 h) → check GGUF CPU accuracy vs 64.7%, CPU s/question.
-4. **Stage 8 demo:** LangGraph agent + Gradio on a free HF Space, using the q4_k_m GGUF and `sqlagent.generate.wrap_llama_cpp`.
-5. Stage A: user labels (A.3) → A.4 precision + publish → A.5 cleaned-pool GRPO ablation.
-6. **Final exam on all 1,034 dev questions** (not just 300) for every model: untrained, SFT, SFT-compare A/B, GRPO. ~5 min per model on GPU (0.3 s/q). 300 → ±5.5 points margin; 1,034 → ±3. Optionally the sealed Spider test (2,147) once, at the very end.
-7. Posts #2–#4, README write-up. Optional: Qwen3-4B with the same recipe if quota allows.
+1. **Run `03c`** on Kaggle (~3 h). Add the `02b` notebook output as input (has Run B's epoch-1 adapter); otherwise it retrains (+45 min).
+2. Pick the best model (dev-1,034 numbers) → update `05_export_gguf.ipynb` to load it → run export.
+3. **Stage 8 demo:** LangGraph agent + Gradio on a free HF Space (q4_k_m GGUF + `sqlagent.generate.wrap_llama_cpp`).
+4. Stage A: labels (A.3) → A.4 precision + publish → A.5 cleaned-vs-full ablation.
+5. Dev-1,034 exam for the remaining models (untrained, SFT, GRPO-long, A) for the final table; optional sealed test once.
+6. Posts #2–#4 (the SFT-vs-RL comparison is the strongest post), README.
 
 ## GPU used this week (approx.)
-A1 audit ~3 h · SFT ~0.5 h · GRPO tiny ~1.7 h · GRPO long ~2 h · misc ~1 h → **~8 h of ~30 h**.
+~8 h before 2026-12-14 + 02b ~1.7 h → **~10 h of ~30 h**.

@@ -126,11 +126,12 @@ Goal: RL improves the model past SFT (or we explain honestly why not).
   Done when: results and a written analysis are in `results.md`.
 - [ ] **6.8 Posts #3, #4** 📝 · reward-hacking story and results table.
 
-- [~] **6.9 Traditional-training comparison (SFT-only control)** ☁️ · notebook `02b_sft_compare.ipynb` built (2026-12-14), not run yet · answers "is RL better or worse than plain fine-tuning with the same budget?". Notebook `02b_sft_compare.ipynb` (to build), two runs, eval_300 after every epoch:
+- [x] **6.9 Traditional-training comparison (SFT-only control)** ☁️ · done 2026-12-14: A 63.3% (tie with GRPO, p=0.65), B 68.3% (ahead of GRPO, p=0.21) · see results.md · answers "is RL better or worse than plain fine-tuning with the same budget?". Notebook `02b_sft_compare.ipynb` (to build), two runs, eval_300 after every epoch:
   - **A · same questions:** start from the SFT adapter, SFT on the **same 1,061 filtered questions** GRPO trained on (gold SQL as the answer), 3 epochs, lr 2e-4. Same start + same questions, only the learning method differs → the cleanest comparison.
   - **B · all data:** from the base model, SFT on **all ~8,656 usable train questions**, 2 epochs (~55 min, about GRPO's 100 min of compute). The strongest "traditional" baseline.
   - Reuse: `sft_data.to_sft_example`, `sft_format.to_prompt_completion`, SFT settings from `02_sft.ipynb` cell 7; filtered list = `rl-sql-runs/runs/20261213-grpo-tiny-qwen3-1.7b/grpo_filtered.jsonl`.
   - Report: exam accuracy per epoch, McNemar vs GRPO-long (194/300), "no such column" counts. Honest either way.
+- [~] **6.10 GRPO on top of control B** ☁️ · notebook `03c_grpo_on_sftall.ipynb` built 2026-12-14, not run. Start = B epoch 1 (68.3%); refilter with that model; 200 GRPO steps; eval_300 at 100/200; **full dev-1,034 exam** for start vs final. Answers "does RL add on top of the best ordinary training?".
 
 ## Stage 7: Export ☁️🤗
 - [~] **7.1 Merge + GGUF** · notebook `05_export_gguf.ipynb` built (commit 62dd901): 16-bit merge → q4_k_m + q8_0 → CPU exam with llama-cpp-python → **public** `sakethwithanH/rl-sql-qwen3-1.7b-GGUF` + model card. **Not run yet.**
