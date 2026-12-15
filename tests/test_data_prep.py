@@ -184,3 +184,16 @@ EVAL_FILE = Path("data/eval_300.jsonl")
 def test_committed_eval_300_matches_regeneration():
     """The 'sealed paper' on disk must equal what the code produces; guards against silent drift."""
     assert read_jsonl(EVAL_FILE) == make_eval_subset(build_examples(SPIDER_DIR, "dev"), n=300, seed=42)
+
+
+def test_scorable_drops_broken_and_oversized_golds():
+    from sqlagent.data_prep import scorable
+    rows = [{"id": "a"}, {"id": "b"}, {"id": "c"}, {"id": "d"}]
+    profile = {
+        "a": {"ok": True, "truncated": False, "n_rows": 5},
+        "b": {"ok": False, "truncated": False, "n_rows": 0},
+        "c": {"ok": True, "truncated": False, "n_rows": 20_662},   # over the scorer's 10,000 cap
+        "d": {"ok": True, "truncated": True, "n_rows": 1_000_000},
+    }
+    assert [r["id"] for r in scorable(rows, profile)] == ["a"]
+    assert [r["id"] for r in scorable(rows, profile, max_rows=30_000)] == ["a", "c"]

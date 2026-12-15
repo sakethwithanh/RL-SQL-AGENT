@@ -97,6 +97,18 @@ def make_eval_subset(rows: list[dict], n: int = EVAL_SIZE, seed: int = EVAL_SEED
     return sorted(picked, key=lambda r: r["id"])
 
 
+def scorable(rows: list[dict], profile: dict[str, dict], max_rows: int | None = None) -> list[dict]:
+    """Rows whose gold SQL the scorer can grade: it runs, and its result fits the scorer's row cap.
+
+    profile: {id: gold_profile record} from gold_check (which uses a much larger row cap).
+    """
+    from sqlagent.db import DEFAULT_MAX_ROWS
+
+    cap = DEFAULT_MAX_ROWS if max_rows is None else max_rows
+    return [r for r in rows if profile[r["id"]]["ok"] and not profile[r["id"]]["truncated"]
+            and profile[r["id"]]["n_rows"] <= cap]
+
+
 def write_jsonl(path: str | Path, rows: list[dict]) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
