@@ -135,7 +135,7 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
 - **Start model:** SFT on all 8,656 usable train questions, **1-epoch schedule, retrained in the 03c session** (the 02b output was not attached), so not byte-identical to 02b Run B epoch 1. eval_300 68.0% (02b B epoch 1: 68.3%). Private `sakethwithanH/rl-sql-qwen3-1.7b-sft-all`.
 - **Filter (start model, 2,000 pool questions × 4, 56 min):** pass accuracy 72.5 / 71.6 / 71.5 / 71.2%. Histogram 0→220, 1→149, 2→250, 3→439, 4→942. **Kept 838** (old SFT model kept 1,061: a stronger model leaves fewer "sometimes right" questions).
 - **GRPO:** 200 steps × 4 questions × 8 answers, same hyperparameters as GRPO-long. Training (50-step means): reward 1.067 → 1.080 → 1.116 → 1.175; match 0.70 → 0.79; zero-std 0.23 → 0.45; length ~51 tokens. 200 logged rollouts: all clean `final_answer` calls, no reward hacking seen.
-- **eval_300:** start 68.0% (204) · step 100 68.3% · **step 200 69.7% (209)**, format 100%, executable 88.3 → 93.7%, sql_error 35 → 19. vs start 12 / 7, p = 0.36 (300 too small to tell).
+- **eval_300:** start 68.0% (204) · step 100 68.3% · **step 200 69.7% (209)**, format 100%, executable 92.0 → 93.7%, sql_error 24 → 19 (corrected 2026-12-15: an earlier note copied control B's 88.3% / 35). vs start 12 / 7, p = 0.36 (300 too small to tell).
 - **Dev, all scorable questions (1,032 of 1,034):**
   - start **69.3% ± 2.8** (715) · executable 91.0% · sql_error 90
   - GRPO **71.3% ± 2.8** (736) · executable 92.9% · sql_error 72
