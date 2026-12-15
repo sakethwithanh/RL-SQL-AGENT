@@ -12,6 +12,8 @@ dependencies = []
 [dependency-groups]
 app = [
     "gradio==6.33.0",
+    "llama-cpp-python==0.3.38",
+    "transformers>=5.27.1",
 ]
 dev = [
     "langgraph>=1.3.3",
@@ -21,6 +23,14 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
+
+[[tool.uv.index]]
+name = "llama-cpp-cpu"
+url = "https://abetlen.github.io/llama-cpp-python/whl/cpu"
+explicit = true          # used only for llama-cpp-python (prebuilt CPU wheels)
+
+[tool.uv.sources]
+llama-cpp-python = { index = "llama-cpp-cpu" }
 
 [build-system]
 requires = ["hatchling"]
