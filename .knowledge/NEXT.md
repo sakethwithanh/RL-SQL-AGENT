@@ -8,8 +8,8 @@
 - A.3 labelling page: `data/label/audit_label.html` → save download as `data/label/audit_labels.json`.
 
 ## Do next, in order
-1. **Run `03c`** on Kaggle (~3 h). Add the `02b` notebook output as input (has Run B's epoch-1 adapter); otherwise it retrains (+45 min).
-2. Pick the best model (dev-1,034 numbers) → update `05_export_gguf.ipynb` to load it → run export.
+1. ~~Run `03c`~~ done: SFT-all + GRPO = **71.3%** on dev-1,032 (p = 0.010 vs SFT-all). Best model.
+2. **Run export** `05_export_gguf.ipynb` (already points at `rl-sql-qwen3-1.7b-sftall-grpo`; publishes **publicly**).
 3. **Stage 8 demo:** agent + UI are built (`src/sqlagent/agent.py`, `app/app.py`). After export: test locally with the real GGUF, then `uv run python app/build_space.py --push` (public Space; ask the user first).
 4. Stage A: labels (A.3) → A.4 precision + publish → A.5 cleaned-vs-full ablation.
 5. Dev-1,034 exam for the remaining models (untrained, SFT, GRPO-long, A) for the final table; optional sealed test once.

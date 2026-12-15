@@ -131,7 +131,7 @@ Goal: RL improves the model past SFT (or we explain honestly why not).
   - **B · all data:** from the base model, SFT on **all ~8,656 usable train questions**, 2 epochs (~55 min, about GRPO's 100 min of compute). The strongest "traditional" baseline.
   - Reuse: `sft_data.to_sft_example`, `sft_format.to_prompt_completion`, SFT settings from `02_sft.ipynb` cell 7; filtered list = `rl-sql-runs/runs/20261213-grpo-tiny-qwen3-1.7b/grpo_filtered.jsonl`.
   - Report: exam accuracy per epoch, McNemar vs GRPO-long (194/300), "no such column" counts. Honest either way.
-- [~] **6.10 GRPO on top of control B** ☁️ · notebook `03c_grpo_on_sftall.ipynb` built 2026-12-14, not run. Start = B epoch 1 (68.3%); refilter with that model; 200 GRPO steps; eval_300 at 100/200; **full dev-1,034 exam** for start vs final. Answers "does RL add on top of the best ordinary training?".
+- [x] **6.10 GRPO on top of control B** ☁️ · done 2026-12-15: dev-1,032 69.3% → **71.3%** (p = 0.010); eval_300 69.7%. Best model → export. Start = B epoch 1 (68.3%); refilter with that model; 200 GRPO steps; eval_300 at 100/200; **full dev-1,034 exam** for start vs final. Answers "does RL add on top of the best ordinary training?".
 
 ## Stage 7: Export ☁️🤗
 - [~] **7.1 Merge + GGUF** · notebook `05_export_gguf.ipynb` built (commit 62dd901): 16-bit merge → q4_k_m + q8_0 → CPU exam with llama-cpp-python → **public** `sakethwithanH/rl-sql-qwen3-1.7b-GGUF` + model card. **Not run yet.**

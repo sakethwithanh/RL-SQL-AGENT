@@ -17,7 +17,8 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
 | 20261213-grpo-tiny-qwen3-1.7b | SFT + GRPO 30 steps | GRPO | 61.3% | 100.0% | 84.7% | 0.29 s/q | 22 fixed / 8 broken vs SFT, McNemar p=0.016 |
 | 20261213-grpo-long-qwen3-1.7b | SFT + GRPO 300 steps | GRPO | **64.7%** | 100.0% | 89.3% | – | 43 fixed / 19 broken vs SFT, p=0.003; plateau after step 100 |
 | 20261214-sftcmp-same-questions-qwen3-1.7b | SFT + more SFT on GRPO's 1,061 questions | SFT control A | 63.3% (best, epoch 2) | 100.0% | 84.7% | 0.29 s/q | vs GRPO-long: 20 / 24, p=0.65 (tie) |
-| 20261214-sftcmp-all-data-qwen3-1.7b | base + SFT on all 8,656 train | SFT control B | **68.3%** (best, epoch 1) | 100.0% | 88.3% | – | vs GRPO-long: 37 / 26, p=0.21 (not significant) |
+| 20261214-sftcmp-all-data-qwen3-1.7b | base + SFT on all 8,656 train | SFT control B | 68.3% (best, epoch 1) | 100.0% | 88.3% | – | vs GRPO-long: 37 / 26, p=0.21 (not significant) |
+| grpo-on-sftall-qwen3-1.7b (2026-12-14/15) | SFT-all (1 epoch) + GRPO 200 steps | SFT → GRPO | **69.7%** | 100.0% | 93.7% | – | **dev-1,032: 69.3% → 71.3%, 41 / 20, p=0.010** |
 
 ---
 
@@ -128,3 +129,18 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
   3. GRPO still needs less: only the gold *result*, never the gold SQL (relevant because some Spider train keys look wrong, Stage A).
   4. Both A and B plateau after epoch 1, like GRPO after step 100.
 - **Next (6.10):** the fair RL test is GRPO **on top of B** (standard SFT → RL recipe): notebook `03c_grpo_on_sftall.ipynb`, with a full dev-1,034 exam.
+
+### grpo-on-sftall-qwen3-1.7b · GRPO on top of SFT on all train (Task 6.10)
+- **Code:** notebook `03c_grpo_on_sftall.ipynb`, first session commit 89d7a55 (start model, filter, 200 GRPO steps, eval_300 curve); crashed in the dev exam (2 dev golds return 20,662 rows > scorer cap). Re-run at commit cd17de8 skipped training and re-did the exams.
+- **Start model:** SFT on all 8,656 usable train questions, **1-epoch schedule, retrained in the 03c session** (the 02b output was not attached), so not byte-identical to 02b Run B epoch 1. eval_300 68.0% (02b B epoch 1: 68.3%). Private `sakethwithanH/rl-sql-qwen3-1.7b-sft-all`.
+- **Filter (start model, 2,000 pool questions × 4, 56 min):** pass accuracy 72.5 / 71.6 / 71.5 / 71.2%. Histogram 0→220, 1→149, 2→250, 3→439, 4→942. **Kept 838** (old SFT model kept 1,061: a stronger model leaves fewer "sometimes right" questions).
+- **GRPO:** 200 steps × 4 questions × 8 answers, same hyperparameters as GRPO-long. Training (50-step means): reward 1.067 → 1.080 → 1.116 → 1.175; match 0.70 → 0.79; zero-std 0.23 → 0.45; length ~51 tokens. 200 logged rollouts: all clean `final_answer` calls, no reward hacking seen.
+- **eval_300:** start 68.0% (204) · step 100 68.3% · **step 200 69.7% (209)**, format 100%, executable 88.3 → 93.7%, sql_error 35 → 19. vs start 12 / 7, p = 0.36 (300 too small to tell).
+- **Dev, all scorable questions (1,032 of 1,034):**
+  - start **69.3% ± 2.8** (715) · executable 91.0% · sql_error 90
+  - GRPO **71.3% ± 2.8** (736) · executable 92.9% · sql_error 72
+  - **start → GRPO: 41 fixed / 20 broken, exact McNemar p = 0.0099 → significant.**
+  - Empty-gold (n=49): 85.7% → 87.8%.
+- **eval_300 vs other models:** vs GRPO-long (64.7%) 35 / 20, p = 0.058 · vs SFT-2k (56.7%) p < 0.001 · vs untrained 1.7B p < 0.001 · vs **untrained Qwen3-4B (72.0%) 31 / 38, p = 0.47 → no significant difference** from a model 2.3× larger.
+- **Conclusion for the SFT-vs-RL question:** data matters most (SFT on all train: 56.7 → 68%). On top of the best SFT model, **GRPO adds a small but significant +2.0 points on dev** and cuts SQL errors by 20%. Same pattern as the first GRPO run (fewer SQL errors), now confirmed on 1,032 questions.
+- **Best model so far → export this one** (`rl-sql-qwen3-1.7b-sftall-grpo`, repo root = step 200).

@@ -22,7 +22,10 @@ Execution accuracy on `eval_300` (300 Spider dev questions, 20 unseen databases)
 | Qwen3-1.7B | + SFT + GRPO (tiny: 30 steps) | 61.3% | 100.0% | 84.7% |
 | Qwen3-1.7B | **+ SFT + GRPO (long: 300 steps)** | **64.7%** | 100.0% | 89.3% |
 | Qwen3-1.7B | control A: + SFT + more SFT on GRPO's 1,061 questions (best epoch) | 63.3% | 100.0% | 84.7% |
-| Qwen3-1.7B | control B: SFT on all 8,656 train questions (best epoch) | **68.3%** | 100.0% | 88.3% |
+| Qwen3-1.7B | control B: SFT on all 8,656 train questions (best epoch) | 68.3% | 100.0% | 88.3% |
+| Qwen3-1.7B | **SFT on all train + GRPO (200 steps)** | **69.7%** | 100.0% | 93.7% |
+
+Full dev set (1,032 of 1,034 questions): SFT on all train **69.3%** → + GRPO **71.3%** (41 fixed / 20 broken, McNemar p = 0.010).
 
 ## Links
 
