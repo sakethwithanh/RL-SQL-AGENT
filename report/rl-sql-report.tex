@@ -6,6 +6,8 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{tabularx}
+\usepackage{needspace}
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{caption}
@@ -34,6 +36,7 @@ Text-to-SQL is a natural fit for reinforcement learning with verifiable rewards:
 
 Reports of RL gains are easy to over-read, however. An RL run usually differs from its SFT baseline in more than the learning algorithm: it sees different or more carefully chosen questions, and it trains for longer. I therefore ask a narrower question: \emph{does execution-rewarded GRPO beat ordinary supervised fine-tuning for a 1.7B model when both train on the same questions, and does it still add anything once plain SFT has seen all the data?}
 
+\needspace{8\baselineskip}
 \paragraph{Contributions.}
 \begin{enumerate}
   \item An end-to-end, reproducible recipe (data, safe SQL executor, reward, SFT, GRPO, evaluation, CPU export, demo) that runs entirely on free hardware (one Kaggle T4; an estimated 15--20 GPU hours in total including evaluation, not precisely logged).
@@ -66,7 +69,7 @@ Qwen3's reasoning mode is switched off (\texttt{enable\_thinking=False}), and de
 
 \paragraph{Reward.} Each sampled answer receives
 \[
-r = \underbrace{0.2\cdot\mathbb{1}[\text{strict format}]}_{\text{format}} + \underbrace{0.2\cdot\mathbb{1}[\text{SQL runs}]}_{\text{executes}} + \underbrace{1.0\cdot\mathbb{1}[\text{result matches gold}]}_{\text{match}}, \qquad r \in [0, 1.4].
+r = \underbrace{0.2\cdot\mathbf{1}[\text{strict format}]}_{\text{format}} + \underbrace{0.2\cdot\mathbf{1}[\text{SQL runs}]}_{\text{executes}} + \underbrace{1.0\cdot\mathbf{1}[\text{result matches gold}]}_{\text{match}}, \qquad r \in [0, 1.4].
 \]
 Design rules against reward hacking, each covered by unit tests: an unparseable reply scores 0 in total; a query that hits the timeout scores 0 (not partial credit); an empty result never matches a non-empty gold result; and a \texttt{SELECT *} dump cannot match a gold query that selects fewer columns, because the number of columns must agree. During training I logged 10 random answers every 10 steps; I checked all of them by script (format, reason for the score) and read a sample by eye.
 
@@ -77,11 +80,11 @@ Design rules against reward hacking, each covered by unit tests: an unparseable 
 \section{Experiments}
 Table~\ref{tab:runs} lists the training runs. All start from the post-trained Qwen3-1.7B checkpoint and use the same LoRA configuration and one T4 GPU.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering\small
 \caption{Training runs. ``Same Qs'' = the 1,061 questions kept by the difficulty filter for GRPO run 1.}
 \label{tab:runs}
-\begin{tabular}{@{}llp{6.4cm}r@{}}
+\begin{tabularx}{\linewidth}{@{}llXr@{}}
 \toprule
 Run & Starts from & Training data and schedule & Train time \\
 \midrule
@@ -89,17 +92,17 @@ SFT-2k & Qwen3-1.7B & SFT, 2,000 train questions, 1 epoch (125 steps) & n/r$^{*}
 GRPO-1 & SFT-2k & GRPO, 1,061 filtered questions, 300 steps $\times$ 4 questions & 100 min \\
 Control A & SFT-2k & SFT, the \emph{same} 1,061 questions (gold SQL), 3 epochs & 13 min \\
 Control B & Qwen3-1.7B & SFT, all 8,656 usable train questions, 2 epochs & 83 min \\
-SFT-all & Qwen3-1.7B & SFT, all 8,656 questions, 1 epoch (retrained, see \S\ref{sec:limits}) & $\sim$42 min$^{\dagger}$ \\
+SFT-all & Qwen3-1.7B & SFT, all 8,656 questions, 1 epoch (retrained; see \S\ref{sec:limits}) & $\sim$42 min$^{\dagger}$ \\
 GRPO-2 & SFT-all & GRPO, 838 questions re-filtered with SFT-all, 200 steps $\times$ 4 & $\sim$65 min$^{*}$ \\
 \bottomrule
-\end{tabular}\\[2pt]
+\end{tabularx}\\[2pt]
 \raggedright\footnotesize $^{*}$Not recorded (for GRPO-2 the run log was overwritten by an evaluation re-run; estimated by assuming GRPO-1's $\sim$19\,s per step). $^{\dagger}$Estimated as half of Control B's 2-epoch time.
 \end{table}
 
 \section{Results}
 
 \subsection{Main comparison on \texttt{eval\_300}}
-\begin{table}[h]
+\begin{table}[htbp]
 \centering\small
 \caption{Execution accuracy and format on the same 300 Spider dev questions (greedy decoding). For runs evaluated after every epoch or at several steps, the row shows the best checkpoint for the controls and the final step for GRPO (chosen in advance).}
 \label{tab:main}
@@ -123,7 +126,7 @@ SFT-all + GRPO-2 (200 steps) & \best{69.7\%} & 100.0\% & \best{93.7\%} \\
 \end{tabular}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering\small
 \caption{Paired comparisons on \texttt{eval\_300} (exact McNemar). ``Fixed'' = questions the second model gets right and the first gets wrong.}
 \label{tab:mcnemar}
@@ -151,7 +154,7 @@ Three things stand out (Tables~\ref{tab:main} and~\ref{tab:mcnemar}):
 \end{enumerate}
 
 \subsection{GRPO on top of the strongest SFT model (full dev set)}
-\begin{table}[h]
+\begin{table}[htbp]
 \centering\small
 \caption{All 1,032 gradable Spider dev questions. Interval = 95\% normal-approximation CI. Exact McNemar for SFT-all $\rightarrow$ +GRPO-2: 41 fixed, 20 broken, $p = 0.0099$.}
 \label{tab:dev}
@@ -170,7 +173,7 @@ On the full dev set, GRPO on top of SFT-all adds $+2.0$ points (715 $\rightarrow
 The trained 1.7B model is not significantly different from the untrained Qwen3-4B-Instruct-2507, a model 2.3$\times$ larger, on \texttt{eval\_300} (69.7\% vs 72.0\%, $p = 0.47$). This shows the two are close, not that they are equal.
 
 \subsection{Training dynamics}
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=0.49\linewidth,height=5.2cm,xlabel={GRPO step},ylabel={match reward (10-step mean)},
