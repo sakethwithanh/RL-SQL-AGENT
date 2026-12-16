@@ -9,7 +9,7 @@ each SQL query the model writes is executed on a real database, and the reward i
 
 ## Key findings
 
-Full write-up: [`report/rl-sql-report.tex`](report/rl-sql-report.tex) (LaTeX technical report).
+Full write-up: **[technical report (PDF)](report/rl-sql-report.pdf)**, LaTeX source [`report/rl-sql-report.tex`](report/rl-sql-report.tex).
 
 1. **On the same questions, RL ≈ SFT.** GRPO on 1,061 filtered questions (64.7%) vs plain SFT on the same questions (63.3%): not significantly different (McNemar p = 0.65).
 2. **Data volume matters most.** Plain SFT on all 8,656 train questions reaches 68.3%, ahead of GRPO trained on 1,061.
@@ -39,7 +39,7 @@ Full dev set (1,032 of 1,034 questions): SFT on all train **69.3%** → + GRPO *
 ## Links
 
 - Model (GGUF, Apache-2.0): https://huggingface.co/sakethwithanH/rl-sql-qwen3-1.7b-GGUF
-- Report: [`report/rl-sql-report.tex`](report/rl-sql-report.tex)
+- Report: [PDF](report/rl-sql-report.pdf) · [LaTeX source](report/rl-sql-report.tex)
 - Findings write-up: [`posts/findings.md`](posts/findings.md)
 - Spec and progress: [`.knowledge/PLAN.md`](.knowledge/PLAN.md), [`.knowledge/TASKS.md`](.knowledge/TASKS.md), run log [`.knowledge/results.md`](.knowledge/results.md)
 
