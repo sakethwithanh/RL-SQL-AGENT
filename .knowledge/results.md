@@ -109,7 +109,7 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
 - **eval_300 curve:** step 100 **64.7%** · step 200 **65.3%** · step 300 **64.7%**. Executable 88.0 → 89.3 → 89.3%. **Exam accuracy plateaus after step 100 while training reward keeps rising** → later steps fit the training questions (second pass over them starts ~step 265), not general skill.
 - **Headline (step 300, chosen in advance):** **64.7%** (194/300), format 100%, executable 89.3%, sql_error 50 → 32 vs SFT. Empty-gold 76.9% (n=13).
 - **Significance (exact McNemar):** vs SFT 43 fixed / 19 broken, **p = 0.003**; vs untrained 48 / 18, **p = 0.0003**; vs tiny run 25 / 15, p = 0.15 (not significant).
-- **Rollouts (300 read by script, samples by eye):** every completion a single clean `final_answer` call; no reward hacking seen. Late errors are ordinary (wrong JOIN key, e.g. `account_id = customer_id`).
+- **Rollouts (300 checked by script, samples by eye):** 296 / 300 a single clean `final_answer` call; 4 broken JSON (bad quote escaping or cut at 128 tokens), scored 0 (corrected 2026-12-16; earlier note said all 300). No reward hacking seen. Late errors are ordinary (wrong JOIN key, e.g. `account_id = customer_id`).
 - **Takeaways:** (1) execution reward fixed what SFT couldn't: +8.0 points and fewer SQL errors; (2) most of the gain arrives in the first ~100 steps (~35 min); (3) more steps on the same 1,061 questions don't transfer → for more gain we need more/new questions, not more steps.
 
 ### 20261214-sftcmp-* · traditional-training comparison (Task 6.9)

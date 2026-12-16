@@ -13,6 +13,8 @@
 \pgfplotsset{compat=1.18}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt}
 \newcommand{\best}[1]{\textbf{#1}}
 
 \title{\textbf{Does Reinforcement Learning Help a Small Text-to-SQL Model?}\\[4pt]
@@ -24,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-We fine-tune Qwen3-1.7B to translate English questions into SQLite queries, first with supervised fine-tuning (SFT) and then with Group Relative Policy Optimization (GRPO), a reinforcement-learning (RL) method whose reward comes from \emph{executing} the model's SQL against the real database and comparing the result with the reference answer. No reward model and no human preference labels are used, and all training runs on a free Kaggle T4 GPU. Beyond the usual ``RL improves the model'' result, we run two controls that are often skipped: SFT on exactly the questions GRPO trained on, and SFT on all available training data. On a fixed 300-question subset of the Spider development set, GRPO raises a small-SFT model from 56.7\% to 64.7\% execution accuracy, but plain SFT on the same questions reaches 63.3\% (difference not significant), and SFT on all 8,656 training questions reaches 68.3\%. Applying GRPO on top of the all-data SFT model gives a small but statistically significant gain on the full development set (1,032 gradable questions): 69.3\% $\rightarrow$ 71.3\% (41 questions fixed, 20 broken; exact McNemar $p = 0.010$), with 20\% fewer SQL execution errors. The final model, quantised to a 1.1\,GB 4-bit GGUF file, scores 67.7\% on the 300-question subset on a CPU at 3.9\,s per question and powers a small LangGraph demo agent. Our conclusion: for this task and scale, training data volume matters most; execution-rewarded RL adds a modest, real improvement on top of strong SFT, mainly by making the model's SQL run.
+\noindent We fine-tune Qwen3-1.7B to translate English questions into SQLite queries, first with supervised fine-tuning (SFT) and then with Group Relative Policy Optimization (GRPO), a reinforcement-learning (RL) method whose reward comes from \emph{executing} the model's SQL against the real database and comparing the result with the reference answer. No reward model and no human preference labels are used, and all training runs on a free Kaggle T4 GPU. Beyond the usual ``RL improves the model'' result, we run two controls that are often skipped: SFT on exactly the questions GRPO trained on, and SFT on all available training data. On a fixed 300-question subset of the Spider development set, GRPO raises a small-SFT model from 56.7\% to 64.7\% execution accuracy, but plain SFT on the same questions reaches 63.3\% (difference not significant), and SFT on all 8,656 training questions reaches 68.3\%. Applying GRPO on top of the all-data SFT model gives a small but statistically significant gain on the full development set (1,032 gradable questions): 69.3\% $\rightarrow$ 71.3\% (41 questions fixed, 20 broken; exact McNemar $p = 0.010$), with 20\% fewer SQL execution errors. The final model, quantised to a 1.1\,GB 4-bit GGUF file, scores 67.7\% on the 300-question subset on a CPU at 3.9\,s per question and powers a small LangGraph demo agent. Our conclusion: for this task and scale, training data volume matters most; execution-rewarded RL adds a modest, real improvement on top of strong SFT, mainly by making the model's SQL run.
 \end{abstract}
 
 \section{Introduction}
@@ -34,15 +36,15 @@ Reports of RL gains are easy to over-read, however. An RL run usually differs fr
 
 \paragraph{Contributions.}
 \begin{enumerate}
-  \item An end-to-end, reproducible recipe (data, safe SQL executor, reward, SFT, GRPO, evaluation, CPU export, demo) that runs entirely on free hardware (one Kaggle T4; roughly 15 GPU hours in total, including evaluation).
-  \item A controlled comparison of SFT and GRPO: (A) SFT on the same questions GRPO used, (B) SFT on all training data, and (C) GRPO on top of (B), each tested on the same questions with paired significance tests.
+  \item An end-to-end, reproducible recipe (data, safe SQL executor, reward, SFT, GRPO, evaluation, CPU export, demo) that runs entirely on free hardware (one Kaggle T4; an estimated 15--20 GPU hours in total including evaluation, not precisely logged).
+  \item A controlled comparison of SFT and GRPO: (A) SFT on the same questions GRPO used, (B) SFT on all training data, and (C) GRPO on top of an SFT-on-all-data model, each tested on the same questions with paired significance tests.
   \item A measured answer: on the same questions GRPO and SFT are level; more data beats the choice of method; GRPO on top of strong SFT adds $+2.0$ points (significant) and mostly removes SQL errors.
   \item A 4-bit GGUF release with a CPU evaluation (accuracy cost of quantisation and speed), and an inference-time agent that shows the model its SQL errors and lets it retry.
 \end{enumerate}
 
 \section{Task, data and evaluation}
 
-\paragraph{Data.} We use Spider~\cite{yu2018spider}, a cross-domain text-to-SQL benchmark with SQLite databases. Training uses the train split (8,659 questions over 146 databases); evaluation uses the development (dev) split (1,034 questions over 20 databases that never appear in training). The Spider test split was not used. Every reference (``gold'') query was executed once to build a profile of its result; gold queries that fail to run, or whose result exceeds the scorer's row cap (10,000 rows), cannot be graded and are excluded. This removes 2 dev questions (each returns 20,662 rows), leaving \textbf{1,032 gradable dev questions}.
+\paragraph{Data.} We use Spider~\cite{yu2018spider}, a cross-domain text-to-SQL benchmark with SQLite databases. Training uses the train split (8,659 questions over 146 databases); evaluation uses the development (dev) split (1,034 questions over 20 databases that never appear in training). The Spider test split was not used. Every reference (``gold'') query was executed once to build a profile of its result; gold queries that fail to run, or whose result exceeds the scorer's row cap (10,000 rows), cannot be graded and are excluded. This removes 9 train questions (3 fail, 6 too large) and 2 dev questions (each returns 20,662 rows), leaving \textbf{1,032 gradable dev questions}.
 
 \paragraph{Evaluation sets.} For the many experiments during development we use \texttt{eval\_300}: 300 dev questions sampled with a fixed seed, stratified by database so that each database contributes in proportion to its size. Every model in this report is scored on exactly these 300 questions. The headline comparison is additionally run on all 1,032 gradable dev questions, which shrinks the 95\% confidence interval from roughly $\pm 5$ to $\pm 2.8$ points.
 
@@ -50,7 +52,7 @@ Reports of RL gains are easy to over-read, however. An RL run usually differs fr
 \begin{center}\small\texttt{\{"tool": "final\_answer", "args": \{"sql": "SELECT ..."\}\}}\end{center}
 Qwen3's reasoning mode is switched off (\texttt{enable\_thinking=False}), and decoding is greedy at evaluation time.
 
-\paragraph{Metric.} \emph{Execution accuracy}: the predicted query is run against the database, and its result must equal the gold result. Rows are compared as a multiset (order-insensitive), unless the gold query has a top-level \texttt{ORDER BY}, in which case order matters. Floats are rounded to 4 decimals, \texttt{NULL} equals only \texttt{NULL}, and column order may differ but the number of columns may not. As a check of the comparison logic, every gold query scored against itself receives full marks on 100\% of all splits. We also report \emph{strict format} (the reply is exactly one valid JSON call) and \emph{executable} (the predicted SQL runs without error).
+\paragraph{Metric.} \emph{Execution accuracy}: the predicted query is run against the database, and its result must equal the gold result. Rows are compared as a multiset (order-insensitive), unless the gold query has a top-level \texttt{ORDER BY}, in which case order matters. Floats are rounded to 4 decimals, \texttt{NULL} equals only \texttt{NULL}, and column order may differ but the number of columns may not. As a check of the comparison logic, every gradable gold query scored against itself receives full marks (100\% on train, dev and \texttt{eval\_300}). We also report \emph{strict format} (the reply is exactly one valid JSON call) and \emph{executable} (the predicted SQL runs without error).
 
 \paragraph{Safe execution.} All SQL runs through a read-only executor: databases are opened with SQLite's read-only URI mode, an authorizer allows only read operations, only a single \texttt{SELECT}/\texttt{WITH} statement is accepted, a progress handler enforces a 2-second timeout, and results are capped at 10,000 rows. This is what makes it safe to run thousands of model-written queries during training.
 
@@ -58,7 +60,7 @@ Qwen3's reasoning mode is switched off (\texttt{enable\_thinking=False}), and de
 
 \section{Method}
 
-\paragraph{Starting model.} Qwen3-1.7B~\cite{qwen3} (Apache-2.0): the Qwen team's post-trained (instruction-following, chat) checkpoint, itself a fine-tune of Qwen3-1.7B-Base. We did not start from the pre-trained-only \texttt{-Base} checkpoint. Throughout, ``untrained'' means this checkpoint before \emph{our} training. It was chosen as the smallest model that follows the JSON format reliably without training (90.3\% strict format, against 0\% for Qwen2.5-Coder-1.5B-Instruct, which wraps its answers in Markdown code fences).
+\paragraph{Starting model.} Qwen3-1.7B~\cite{qwen3} (Apache-2.0): the Qwen team's post-trained (instruction-following, chat) checkpoint, itself a fine-tune of Qwen3-1.7B-Base. We did not start from the pre-trained-only \texttt{-Base} checkpoint. Throughout, ``untrained'' means this checkpoint before \emph{our} training. Among the three candidates we measured, it followed the JSON format well without training (90.3\% strict format) where the smaller Qwen2.5-Coder-1.5B-Instruct scored 0\% (it wraps answers in Markdown code fences); Qwen3-4B-Instruct-2507 scored higher but is 2.3$\times$ larger and took 2.3$\times$ longer per question in our baseline (0.84 vs 0.37\,s), which multiplies the cost of sampling 8 answers per question in GRPO and of a CPU demo.
 
 \paragraph{Supervised fine-tuning.} QLoRA~\cite{dettmers2023qlora}: the starting model's weights are loaded in 4-bit and kept frozen, and LoRA~\cite{hu2021lora} adapters (rank 16, $\alpha = 32$, no dropout) are trained on all attention and MLP projections (17.4M trainable parameters, 1.0\% of the model). The target is the gold SQL wrapped in the JSON call; the loss is computed on the answer only. Learning rate $2\times10^{-4}$ with linear decay and 5\% warm-up, effective batch 16, fp16 (the T4 has no bf16), Unsloth~\cite{unsloth} with TRL~\cite{trl}.
 
@@ -66,11 +68,11 @@ Qwen3's reasoning mode is switched off (\texttt{enable\_thinking=False}), and de
 \[
 r = \underbrace{0.2\cdot\mathbb{1}[\text{strict format}]}_{\text{format}} + \underbrace{0.2\cdot\mathbb{1}[\text{SQL runs}]}_{\text{executes}} + \underbrace{1.0\cdot\mathbb{1}[\text{result matches gold}]}_{\text{match}}, \qquad r \in [0, 1.4].
 \]
-Design rules against reward hacking, each covered by unit tests: an unparseable reply scores 0 in total; a query that hits the timeout scores 0 (not partial credit); an empty result never matches a non-empty gold result; and a \texttt{SELECT *} dump cannot match because the number of columns must agree. During training we logged 10 random answers every 10 steps and read them.
+Design rules against reward hacking, each covered by unit tests: an unparseable reply scores 0 in total; a query that hits the timeout scores 0 (not partial credit); an empty result never matches a non-empty gold result; and a \texttt{SELECT *} dump cannot match a gold query that selects fewer columns, because the number of columns must agree. During training we logged 10 random answers every 10 steps; we checked all of them by script (format, reason for the score) and read a sample by eye.
 
-\paragraph{GRPO.} For each question the model samples $G = 8$ answers (temperature 1.0, at most 128 new tokens). Each answer's advantage is its reward relative to the group, $\hat A_i = (r_i - \operatorname{mean}(r))/\operatorname{std}(r)$, so the model is pushed towards answers that beat its own average on that question. We use TRL's \texttt{GRPOTrainer} with its default clipped surrogate loss (DAPO-style token-level normalisation~\cite{yu2025dapo}), no KL penalty ($\beta = 0$), learning rate $5\times10^{-6}$ (constant after 5\% warm-up), 4 questions per step, and answers that hit the length limit masked out of the loss.
+\paragraph{GRPO.} For each question the model samples $G = 8$ answers (temperature 1.0, at most 128 new tokens). Each answer's advantage is its reward relative to the group, $\hat A_i = (r_i - \operatorname{mean}(r))/\operatorname{std}(r)$, so the model is pushed towards answers that beat its own average on that question. We use TRL's \texttt{GRPOTrainer} (as patched by Unsloth) with its default loss: a PPO-style clipped objective~\cite{schulman2017ppo} with DAPO-style token-level normalisation~\cite{yu2025dapo} and advantages scaled by each group's standard deviation. Because each batch of samples is used for a single update (\texttt{num\_iterations}~$=1$), the policy ratio is 1 when the loss is computed and the clipping never binds. No KL penalty ($\beta = 0$), learning rate $5\times10^{-6}$ (constant after 5\% warm-up), 4 questions per step, and answers that hit the length limit masked out of the loss.
 
-\paragraph{Difficulty filter.} If all 8 answers to a question get the same reward, every advantage is zero and the question teaches nothing. Before GRPO we therefore sample the starting model 4 times on 2,000 random training questions and keep only those it answers correctly 1--3 times out of 4. Questions with prompts over 1,536 tokens are dropped first (60 of 5,413).
+\paragraph{Difficulty filter.} If all 8 answers to a question get the same reward, every advantage is zero and the question teaches nothing. Before GRPO we therefore sample the starting model 4 times (temperature 1.0) on 2,000 random questions from the GRPO pool (the 5,413 gradable train questions not among SFT-2k's 2,000) and keep only those it answers correctly 1--3 times out of 4. Questions with prompts over 1,536 tokens are dropped first (60 of 5,413).
 
 \section{Experiments}
 Table~\ref{tab:runs} lists the training runs. All start from the post-trained Qwen3-1.7B checkpoint and use the same LoRA configuration and one T4 GPU.
@@ -91,7 +93,7 @@ SFT-all & Qwen3-1.7B & SFT, all 8,656 questions, 1 epoch (retrained, see \S\ref{
 GRPO-2 & SFT-all & GRPO, 838 questions re-filtered with SFT-all, 200 steps $\times$ 4 & $\sim$65 min$^{*}$ \\
 \bottomrule
 \end{tabular}\\[2pt]
-\raggedright\footnotesize $^{*}$Not recorded (for GRPO-2 the run log was overwritten by an evaluation re-run; estimated from $\sim$19\,s per step). $^{\dagger}$Estimated as half of Control B's 2-epoch time.
+\raggedright\footnotesize $^{*}$Not recorded (for GRPO-2 the run log was overwritten by an evaluation re-run; estimated by assuming GRPO-1's $\sim$19\,s per step). $^{\dagger}$Estimated as half of Control B's 2-epoch time.
 \end{table}
 
 \section{Results}
@@ -406,7 +408,7 @@ Figure~\ref{fig:train} shows the training reward rising steadily in both runs. E
 
 \paragraph{Difficulty filter.} A stronger starting model leaves fewer useful questions. With SFT-2k, 1,061 of 2,000 questions were ``sometimes right'' (pass rate per sample about 46\%). With SFT-all, which had already trained on these questions, the pass rate was about 72\%; 942 of 2,000 were always right and only 838 were kept.
 
-\paragraph{Reward hacking.} We read the logged answers of both runs (300 and 200 samples): every completion was a single well-formed \texttt{final\_answer} call, and errors were ordinary (wrong join key, wrong table). We found no sign of reward hacking, which we attribute to the tight answer format and the anti-hacking rules above.
+\paragraph{Reward hacking.} We checked the logged answers of both runs. In GRPO-2, all 200 were a single well-formed \texttt{final\_answer} call. In GRPO-1, 296 of 300 were; the other 4 were broken JSON (bad quote escaping inside the SQL, or cut off at the 128-token limit) and scored 0. Wrong answers were ordinary mistakes (wrong join key, wrong table). We found no sign of reward hacking, which we attribute to the tight answer format and the anti-hacking rules above.
 
 \subsection{Deployment on CPU}
 The LoRA adapter of SFT-all + GRPO-2 was merged into the 16-bit base model and converted to GGUF with Unsloth's llama.cpp-based exporter~\cite{llamacpp} (Q4\_K\_M, 1.11\,GB; Q8\_0, 1.83\,GB). Run with llama-cpp-python on 4 CPU threads, the Q4\_K\_M file scores 67.7\% on \texttt{eval\_300} at 3.9\,s per question; the 2.0-point drop from the GPU result is not significant ($p = 0.50$). A demo agent built with LangGraph keeps the training prompt, runs the predicted SQL read-only and, on an error or an unreadable reply, shows the message to the model and lets it retry (at most 3 turns). On an 8-thread laptop CPU, three sample questions were answered correctly on the first turn in 1.2--2.0\,s each.
@@ -434,6 +436,7 @@ For a 1.7B model on Spider, the order of what matters is clear: (1) training dat
 \bibitem{llamacpp} G.~Gerganov and contributors. llama.cpp. \url{https://github.com/ggml-org/llama.cpp}.
 \bibitem{mcnemar1947} Q.~McNemar. Note on the sampling error of the difference between correlated proportions or percentages. \emph{Psychometrika}, 12(2):153--157, 1947.
 \bibitem{qwen3} Qwen Team. Qwen3 technical report. arXiv:2505.09388, 2025.
+\bibitem{schulman2017ppo} J.~Schulman, F.~Wolski, P.~Dhariwal, A.~Radford, O.~Klimov. Proximal policy optimization algorithms. arXiv:1707.06347, 2017.
 \bibitem{shao2024deepseekmath} Z.~Shao et~al. DeepSeekMath: Pushing the limits of mathematical reasoning in open language models. arXiv:2402.03300, 2024.
 \bibitem{trl} L.~von Werra et~al. TRL: Transformer Reinforcement Learning. \url{https://github.com/huggingface/trl}.
 \bibitem{unsloth} D.~Han, M.~Han and the Unsloth team. Unsloth. \url{https://github.com/unslothai/unsloth}.
