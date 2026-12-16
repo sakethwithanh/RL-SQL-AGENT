@@ -4,9 +4,13 @@
 - Results final: SFT-all 69.3% -> SFT-all + GRPO 71.3% on dev-1,032 (p = 0.010). Best eval_300: 69.7%.
 - Export done: public `sakethwithanH/rl-sql-qwen3-1.7b-GGUF` (Q4_K_M 1.11 GB, Q8_0 1.83 GB). CPU eval_300 67.7%, 3.9 s/q. Model card row corrected 2026-12-15.
 - Demo (`src/sqlagent/agent.py`, `app/app.py`) tested locally with the real GGUF: 3/3 correct, 1.2-2.0 s. **Not online.**
-- `report/rl-sql-report.tex` (compile on Overleaf) + `.knowledge/WALKTHROUGH.md` written. **Local only, NOT committed** (repo is public; user wants to understand everything first).
+- `report/rl-sql-report.tex` pushed (compile on Overleaf). `.knowledge/WALKTHROUGH.md` local only.
 
-## User's rule: nothing more goes public until the user understands every step.
+## 2026-12-16: user chose to publish now (lessons continue afterwards).
+- Pushed report + README findings (4eb579f). Model card: audit line corrected + report link. WALKTHROUGH.md stays local (.git/info/exclude).
+- Remaining public steps: demo Space (ask first), Overleaf PDF (user), LinkedIn posts.
+
+## Lessons (optional, user's pace)
 Lessons (one step per message, real project examples, optional quick check):
 - Done: 0 language model, 1 tokenization, 2 chat template (+ side notes: instruct vs base model; we used post-trained `Qwen/Qwen3-1.7B`, not `-Base`).
 - **Next: Step 3 Generation** (greedy vs sampling, temperature, max_new_tokens, stop token).
