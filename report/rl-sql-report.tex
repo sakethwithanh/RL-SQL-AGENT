@@ -19,7 +19,7 @@
 
 \title{\textbf{Does Reinforcement Learning Help a Small Text-to-SQL Model?}\\[4pt]
 \large Execution-rewarded GRPO for Qwen3-1.7B on Spider, trained on free hardware}
-\author{Saketh\\ \small \url{https://github.com/sakethwithanh/RL-SQL-AGENT}}
+\author{Saketh\\[2pt] \small Code and run logs: \href{https://github.com/sakethwithanh/RL-SQL-AGENT}{github.com/sakethwithanh/RL-SQL-AGENT}\\ \small Model: \href{https://huggingface.co/sakethwithanH/rl-sql-qwen3-1.7b-GGUF}{huggingface.co/sakethwithanH/rl-sql-qwen3-1.7b-GGUF}}
 \date{December 2026}
 
 \begin{document}
@@ -429,7 +429,7 @@ The LoRA adapter of SFT-all + GRPO-2 was merged into the 16-bit base model and c
 \section{Conclusion}
 For a 1.7B model on Spider, training data volume mattered most: SFT on all train questions scored 11.6 points above SFT on 2,000 (68.3\% vs 56.7\% on \texttt{eval\_300}). Execution-rewarded GRPO did not beat SFT when both trained on the same questions, but on top of the strongest SFT model it added a small, statistically significant improvement (+2.0 points on the full dev set), whose clearest net effect is fewer SQL errors. A practical advantage of the RL route remains: GRPO needs only a reference \emph{result} to compare against (here computed from Spider's reference queries), not a reference query as a training target, which matters when reference queries are noisy.
 
-\paragraph{Reproducibility.} Code, notebooks and every run's configuration and per-question records are in the repository. Training software: Unsloth 2026.12.8, TRL 1.19.0, Transformers 5.18.0, PEFT 0.21.2, PyTorch 2.11.0 (CUDA 13.0); CPU inference: llama-cpp-python 0.3.38; hardware: Kaggle Tesla T4 (16\,GB). The final model is public at \url{https://huggingface.co/sakethwithanH/rl-sql-qwen3-1.7b-GGUF}.
+\paragraph{Reproducibility.} Code, notebooks and every run's configuration and per-question records are in the \href{https://github.com/sakethwithanh/RL-SQL-AGENT}{GitHub repository}. Training software: Unsloth 2026.12.8, TRL 1.19.0, Transformers 5.18.0, PEFT 0.21.2, PyTorch 2.11.0 (CUDA 13.0); CPU inference: llama-cpp-python 0.3.38; hardware: Kaggle Tesla T4 (16\,GB). The final model is public on \href{https://huggingface.co/sakethwithanH/rl-sql-qwen3-1.7b-GGUF}{Hugging Face} (\url{https://huggingface.co/sakethwithanH/rl-sql-qwen3-1.7b-GGUF}).
 
 \begin{thebibliography}{9}\small
 \bibitem{dettmers2023qlora} T.~Dettmers, A.~Pagnoni, A.~Holtzman, L.~Zettlemoyer. QLoRA: Efficient finetuning of quantized LLMs. \emph{NeurIPS}, 2023. arXiv:2305.14314.
