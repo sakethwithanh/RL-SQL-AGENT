@@ -13,7 +13,7 @@ Full write-up: [`report/rl-sql-report.tex`](report/rl-sql-report.tex) (LaTeX tec
 
 1. **On the same questions, RL ≈ SFT.** GRPO on 1,061 filtered questions (64.7%) vs plain SFT on the same questions (63.3%): not significantly different (McNemar p = 0.65).
 2. **Data volume matters most.** Plain SFT on all 8,656 train questions reaches 68.3%, ahead of GRPO trained on 1,061.
-3. **GRPO on top of the strongest SFT model adds a small, significant gain:** 69.3% → **71.3%** on all 1,032 gradable Spider dev questions (41 fixed / 20 broken, p = 0.010), mostly by cutting SQL execution errors by 20% (90 → 72).
+3. **GRPO on top of the strongest SFT model adds a small, significant gain:** 69.3% → **71.3%** on all 1,032 gradable Spider dev questions (41 fixed / 20 broken, p = 0.010). Clearest net effect: 20% fewer SQL execution errors (90 → 72), mostly invented column names; wrong-result count flat (GRPO fixed 21 wrong-logic answers but broke 12 others).
 4. **Runs on a CPU:** the 4-bit GGUF (1.1 GB) scores 67.7% on `eval_300` at 3.9 s/question on 4 CPU threads.
 
 All numbers are single training runs (one seed); see the report's limitations section.

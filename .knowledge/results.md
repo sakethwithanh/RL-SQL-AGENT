@@ -124,7 +124,7 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
   - vs SFT (56.7%): 55 / 20, p = 0.0001.
   - Adapter not uploaded by the notebook; checkpoints are in the Kaggle version's output (`/kaggle/working/sftcmp_all-data/checkpoint-541` = epoch 1).
 - **Findings:**
-  1. On the **same questions**, GRPO and ordinary SFT end up level (64.7% vs 63.3%, p = 0.65). Most of the earlier gain came from *which* questions (the difficulty filter), not from RL itself.
+  1. On the **same questions**, GRPO and ordinary SFT end up level (64.7% vs 63.3%, p = 0.65). Most of the earlier gain is available without RL (more training on those questions by either method). No unfiltered-questions control, so the filter's own effect is untested.
   2. **More data beats the method:** plain SFT on all 8,656 questions (68.3%) is ahead of GRPO on 1,061 questions (64.7%). Our GRPO only ever saw ~12% of train.
   3. GRPO still needs less: only the gold *result*, never the gold SQL (relevant because some Spider train keys look wrong, Stage A).
   4. Both A and B plateau after epoch 1, like GRPO after step 100.

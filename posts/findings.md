@@ -13,11 +13,11 @@ A 1.7B model (Qwen3-1.7B) trained to write SQL two ways: SFT (Supervised Fine-Tu
 | SFT on all data → **+ GRPO** (all 1,032 dev questions) | 69.3% → **71.3%** (p = 0.010) |
 | Same model as a 1.1 GB 4-bit file on a CPU (eval_300) | 67.7%, 3.9 s/question |
 
-- GRPO's gain on top of strong SFT is almost all **fewer SQL errors** (90 → 72); wrong-but-running answers stayed flat (224 → 223).
+- GRPO's clearest net effect on top of strong SFT: **fewer SQL errors** (90 → 72, mostly invented column names). The wrong-result count is flat (224 → 223) only because questions moved both ways: it fixed 21 wrong-logic answers and broke 12 others.
 - No reward hacking found in 500 sampled training answers.
 
 ## One thing that broke
-- My first result said "RL: +8 points!". The control run (plain SFT on the same questions) got +6.6. Most of the "RL gain" was the question selection, not RL.
+- My first result said "RL: +8 points!". The control run (plain SFT on the same questions) got +6.6. Most of the "RL gain" was available without RL: just more training on those questions. (I did not test unfiltered questions, so I can't say the filter itself mattered.)
 - Hugging Face now requires a paid plan for Gradio Spaces on free CPU, so the live demo stays local for now.
 
 ## Visual suggestion
@@ -31,12 +31,12 @@ A 1.7B model (Qwen3-1.7B) trained to write SQL two ways: SFT (Supervised Fine-Tu
 > • Fine-tuning (SFT): copy the correct SQL.
 > • RL (GRPO): write 8 attempts, run each one on the real database, reward the ones whose result is right. No human labels, no judge model.
 >
-> My first RL run looked great: 56.7% → 64.7%. Then I ran the control most write-ups skip: plain fine-tuning on the exact same questions. 63.3%. Statistically a tie. Most of the "RL gain" came from *which* questions it practised.
+> My first RL run looked great: 56.7% → 64.7%. Then I ran the control most write-ups skip: plain fine-tuning on the exact same questions. 63.3%. Statistically a tie. Most of the "RL gain" came from extra practice on those questions, not from RL itself.
 >
 > What I found:
 > 1. Data beats the method. Fine-tuning on all 8,656 questions reached 68%.
 > 2. RL on top of that still helps, a little: 69.3% → 71.3% on all 1,032 test questions (p = 0.01).
-> 3. It helps in a specific way: SQL errors fell 20%, wrong-but-valid answers didn't move. The reward punishes crashes, so that's what RL fixed.
+> 3. Its clearest effect: SQL errors fell 20%, mostly made-up column names. The reward punishes SQL that crashes, and that's where the net gain shows.
 >
 > The final 1.7B model is in the same range as an untrained model 2.3× its size, and runs on a laptop CPU as a 1.1 GB file.
 >
