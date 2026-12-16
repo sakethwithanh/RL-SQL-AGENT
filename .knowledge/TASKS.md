@@ -142,7 +142,7 @@ Goal: RL improves the model past SFT (or we explain honestly why not).
 - [~] **8.1 LangGraph agent** · built 2026-12-14 as `src/sqlagent/agent.py` (generate → run SQL → on error show it to the model and retry, max 3 turns; same prompt as training), 6 tests. Local check with the real Q4_K_M GGUF passed 2026-12-15: 3/3 correct on the first turn, 1.2–2.0 s each (8-thread laptop CPU).
   Done when: it answers 3 questions end-to-end locally.
 - [~] **8.2 Gradio UI** · `app/app.py` built + smoke-tested with a fake model (`DEMO_FAKE_MODEL=1`). `app/build_space.py` assembles `app/dist/` (6 Spider dev DBs, example questions, pinned requirements, Space README with Spider credit); `--push` uploads to the **public** Space `sakethwithanH/rl-sql-agent`.
-- [ ] **8.3 Deploy Space** · free CPU.
+- [-] **8.3 Deploy Space** · skipped 2026-12-16: HF now requires PRO for Gradio/Docker Spaces on free CPU (402 on create). User chose: no hosted demo; README has local run instructions. Vercel options (server function / in-browser WASM) noted, not built.
   Done when: the public URL works and a reply takes < ~30 s.
 - [ ] **8.4 Post #5** 📝
 

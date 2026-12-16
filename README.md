@@ -3,7 +3,7 @@
 Teaching a small open model (Qwen3-1.7B) to write correct SQL by **letting it practise and grading it automatically**:
 each SQL query the model writes is executed on a real database, and the reward is whether the result matches the correct answer.
 
-**Recipe:** SFT warm-up → GRPO with verifiable (execution-based) rewards → 4-bit GGUF → free demo on Hugging Face Spaces.
+**Recipe:** SFT (Supervised Fine-Tuning) → GRPO (Group Relative Policy Optimization) with verifiable, execution-based rewards → 4-bit GGUF for CPU → local demo agent (LangGraph + Gradio).
 
 **Budget:** ₹0. Kaggle free GPUs for training, Hugging Face for hosting.
 
@@ -40,8 +40,21 @@ Full dev set (1,032 of 1,034 questions): SFT on all train **69.3%** → + GRPO *
 
 - Model (GGUF, Apache-2.0): https://huggingface.co/sakethwithanH/rl-sql-qwen3-1.7b-GGUF
 - Report: [`report/rl-sql-report.tex`](report/rl-sql-report.tex)
-- Demo: _coming soon_
+- Findings write-up: [`posts/findings.md`](posts/findings.md)
 - Spec and progress: [`.knowledge/PLAN.md`](.knowledge/PLAN.md), [`.knowledge/TASKS.md`](.knowledge/TASKS.md), run log [`.knowledge/results.md`](.knowledge/results.md)
+
+## Run the demo locally
+
+The demo (LangGraph agent + Gradio page) runs on a laptop CPU with the public GGUF model (~2 s per question on 8 threads). It is not hosted online: Hugging Face now requires a paid plan for Gradio Spaces on free CPU.
+
+```bash
+uv sync --all-groups
+uv run python -m sqlagent.download        # Spider (official release)
+uv run python -m sqlagent.data_prep       # builds data/dev.jsonl etc.
+uv run python app/build_space.py          # assembles app/dist/ with 6 demo databases
+cd app/dist && uv run --project ../.. --group app python app.py   # opens http://127.0.0.1:7860
+```
+The first start downloads the 1.1 GB model from Hugging Face.
 
 ## Data & licence
 

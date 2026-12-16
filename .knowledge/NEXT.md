@@ -8,7 +8,8 @@
 
 ## 2026-12-16: user chose to publish now (lessons continue afterwards).
 - Pushed report + README findings (4eb579f). Model card: audit line corrected + report link. WALKTHROUGH.md stays local (.git/info/exclude).
-- Remaining public steps: demo Space (ask first), Overleaf PDF (user), LinkedIn posts.
+- Demo NOT hosted (HF Gradio Spaces need PRO; user declined Vercel). README: local run instructions. Findings post draft: `posts/findings.md`.
+- Remaining: Overleaf PDF (user), post on LinkedIn (user), optional lessons.
 
 ## Lessons (optional, user's pace)
 Lessons (one step per message, real project examples, optional quick check):
