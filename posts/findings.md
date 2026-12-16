@@ -22,7 +22,7 @@ A 1.7B model (Qwen3-1.7B) trained to write SQL two ways: SFT (Supervised Fine-Tu
 
 ## Visual suggestion
 - Bar chart of the eval_300 table, with the "same questions" pair (64.7 vs 63.3) highlighted.
-- Or a two-bar chart for the full dev set: SQL errors 90 → 72 vs wrong results 224 → 223 ("RL fixed crashes, not logic").
+- Or a two-bar chart for the full dev set: SQL errors 90 → 72 vs wrong results 224 → 223 ("net effect: fewer crashes").
 
 ## Draft post
 > Is reinforcement learning better than plain fine-tuning? I tested it fairly on a small model. Mostly: no. But not quite never.
@@ -31,11 +31,11 @@ A 1.7B model (Qwen3-1.7B) trained to write SQL two ways: SFT (Supervised Fine-Tu
 > • Fine-tuning (SFT): copy the correct SQL.
 > • RL (GRPO): write 8 attempts, run each one on the real database, reward the ones whose result is right. No human labels, no judge model.
 >
-> My first RL run looked great: 56.7% → 64.7%. Then I ran the control most write-ups skip: plain fine-tuning on the exact same questions. 63.3%. Statistically a tie. Most of the "RL gain" came from extra practice on those questions, not from RL itself.
+> My first RL run looked great: 56.7% → 64.7%. Then I ran the control that's easy to skip: plain fine-tuning on the exact same questions. 63.3%. Statistically a tie. Most of the "RL gain" came from extra practice on those questions, not from RL itself.
 >
 > What I found:
 > 1. Data beats the method. Fine-tuning on all 8,656 questions reached 68%.
-> 2. RL on top of that still helps, a little: 69.3% → 71.3% on all 1,032 test questions (p = 0.01).
+> 2. RL on top of that still helps, a little: 69.3% → 71.3% on all 1,032 held-out questions (Spider dev, p = 0.01).
 > 3. Its clearest effect: SQL errors fell 20%, mostly made-up column names. The reward punishes SQL that crashes, and that's where the net gain shows.
 >
 > The final 1.7B model is in the same range as an untrained model 2.3× its size, and runs on a laptop CPU as a 1.1 GB file.
