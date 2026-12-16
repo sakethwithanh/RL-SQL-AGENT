@@ -118,7 +118,7 @@ Run ID format: `YYYYMMDD-phase-shortname` (e.g. `20261215-baseline-qwen1.5b`).
   - eval_300 per epoch: **62.7% · 63.3% · 62.7%** (188 / 190 / 188). Executable 84.0 / 84.7 / 83.0%.
   - vs SFT start (epoch 2): 36 fixed / 16 broken, p = 0.008 → real gain.
   - vs GRPO-long (194/300): GRPO 24 fixed / 20 broken vs A epoch 2, **p = 0.65 → tie**.
-- **B · all data:** start = base model, SFT on all 8,656 usable train questions, 2 epochs = 1,082 steps, **83.2 min**. Loss 1.40 → 0.029.
+- **B · all data:** start = Qwen3-1.7B (post-trained instruct checkpoint, before our training), SFT on all 8,656 usable train questions, 2 epochs = 1,082 steps, **83.2 min**. Loss 1.40 → 0.029.
   - eval_300 per epoch: **68.3% · 68.0%** (205 / 204). Executable 88.3%. Empty-gold 100% / 92.3% (n=13).
   - vs GRPO-long: B epoch 1 37 fixed / 26 broken, **p = 0.21 → B ahead by 3.6 points, not significant** on 300 questions.
   - vs SFT (56.7%): 55 / 20, p = 0.0001.

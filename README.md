@@ -1,13 +1,22 @@
 # RL-SQL: A Small Text-to-SQL Agent Trained with Reinforcement Learning
 
-Teaching a small open model (~1.5B parameters) to write correct SQL by **letting it practise and grading it automatically**:
+Teaching a small open model (Qwen3-1.7B) to write correct SQL by **letting it practise and grading it automatically**:
 each SQL query the model writes is executed on a real database, and the reward is whether the result matches the correct answer.
 
 **Recipe:** SFT warm-up → GRPO with verifiable (execution-based) rewards → 4-bit GGUF → free demo on Hugging Face Spaces.
 
 **Budget:** ₹0. Kaggle free GPUs for training, Hugging Face for hosting.
 
-> 🚧 Work in progress. See [`.knowledge/PLAN.md`](.knowledge/PLAN.md) for the full spec and [`.knowledge/TASKS.md`](.knowledge/TASKS.md) for progress.
+## Key findings
+
+Full write-up: [`report/rl-sql-report.tex`](report/rl-sql-report.tex) (LaTeX technical report).
+
+1. **On the same questions, RL ≈ SFT.** GRPO on 1,061 filtered questions (64.7%) vs plain SFT on the same questions (63.3%): not significantly different (McNemar p = 0.65).
+2. **Data volume matters most.** Plain SFT on all 8,656 train questions reaches 68.3%, ahead of GRPO trained on 1,061.
+3. **GRPO on top of the strongest SFT model adds a small, significant gain:** 69.3% → **71.3%** on all 1,032 gradable Spider dev questions (41 fixed / 20 broken, p = 0.010), mostly by cutting SQL execution errors by 20% (90 → 72).
+4. **Runs on a CPU:** the 4-bit GGUF (1.1 GB) scores 67.7% on `eval_300` at 3.9 s/question on 4 CPU threads.
+
+All numbers are single training runs (one seed); see the report's limitations section.
 
 ## Results
 
@@ -29,9 +38,10 @@ Full dev set (1,032 of 1,034 questions): SFT on all train **69.3%** → + GRPO *
 
 ## Links
 
-- Model: _TBD_
-- Demo: _TBD_
-- Posts: _TBD_
+- Model (GGUF, Apache-2.0): https://huggingface.co/sakethwithanH/rl-sql-qwen3-1.7b-GGUF
+- Report: [`report/rl-sql-report.tex`](report/rl-sql-report.tex)
+- Demo: _coming soon_
+- Spec and progress: [`.knowledge/PLAN.md`](.knowledge/PLAN.md), [`.knowledge/TASKS.md`](.knowledge/TASKS.md), run log [`.knowledge/results.md`](.knowledge/results.md)
 
 ## Data & licence
 

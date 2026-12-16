@@ -99,12 +99,12 @@ Goal: find wrong gold answers in the GRPO pool, measure how reliable the detecti
   Done when: 3 runs uploaded (`<date>-audit-<model>`).
 - [x] **A.2 Flag suspects** 💻 · `audit.py`: per question compare gold vs each model's result; flag when ≥2 models agree with each other but not with gold; label difference type (`other / subset / superset / different_columns / duplicates_only / degenerate`); rank likely-real errors first.
   Done when: flag list saved + counts by type; tests pass. Done 2026-12-12 with 3 voters: 612 suspects (98 strong). Re-run after A.2b adds the 4th voter.
-- [ ] **A.2b 4th, non-Qwen voter** ☁️ · all 3 voters are Qwen (correlated errors). Add a different-family model (e.g. Phi-4-mini / SmolLM3; check licence + T4 fit) to A.1.
-- [~] **A.3 Audit tool + human labels** (page built: `python -m sqlagent.label_page` → 60 strong + 40 medium + 50 controls, seed 7, shuffled; labels pending) 💻📝 · simple local page: question, schema, gold SQL + result, model SQL + result → label `gold_wrong / model_wrong / ambiguous / both_ok`. You label ~100 flagged + ~50 random controls.
+- [-] **A.2b (skipped 2026-12-15, future work) 4th, non-Qwen voter** ☁️ · all 3 voters are Qwen (correlated errors). Add a different-family model (e.g. Phi-4-mini / SmolLM3; check licence + T4 fit) to A.1.
+- [-] **A.3 (skipped 2026-12-15, future work) Audit tool + human labels** (page built: `python -m sqlagent.label_page` → 60 strong + 40 medium + 50 controls, seed 7, shuffled; labels pending) 💻📝 · simple local page: question, schema, gold SQL + result, model SQL + result → label `gold_wrong / model_wrong / ambiguous / both_ok`. You label ~100 flagged + ~50 random controls.
   Done when: labels saved.
-- [ ] **A.4 Measure + publish** 💻🤗 · precision of the flag, error typology with examples, estimated noise rate; publish HF dataset (CC BY-SA 4.0, attribution).
+- [-] **A.4 (skipped 2026-12-15, future work) Measure + publish** 💻🤗 · precision of the flag, error typology with examples, estimated noise rate; publish HF dataset (CC BY-SA 4.0, attribution).
   Done when: numbers in `results.md`, dataset public, post draft.
-- [ ] **A.5 Cleaning ablation** ☁️ · (inside Stage 6) GRPO on full pool vs pool − flagged, same budget/seed; compare on eval_300.
+- [-] **A.5 (skipped 2026-12-15, future work) Cleaning ablation** ☁️ · (inside Stage 6) GRPO on full pool vs pool − flagged, same budget/seed; compare on eval_300.
   Done when: both runs evaluated; honest analysis written (including "no difference" if so).
 
 ## Stage 6: GRPO single-turn ☁️
@@ -139,7 +139,7 @@ Goal: RL improves the model past SFT (or we explain honestly why not).
 - [ ] **7.3 Model card** · task, data, recipe, eval table, limitations, licence.
 
 ## Stage 8: Demo 💻🤗
-- [~] **8.1 LangGraph agent** · built 2026-12-14 as `src/sqlagent/agent.py` (generate → run SQL → on error show it to the model and retry, max 3 turns; same prompt as training), 6 tests. Waiting for the GGUF for the 3-question local check.
+- [~] **8.1 LangGraph agent** · built 2026-12-14 as `src/sqlagent/agent.py` (generate → run SQL → on error show it to the model and retry, max 3 turns; same prompt as training), 6 tests. Local check with the real Q4_K_M GGUF passed 2026-12-15: 3/3 correct on the first turn, 1.2–2.0 s each (8-thread laptop CPU).
   Done when: it answers 3 questions end-to-end locally.
 - [~] **8.2 Gradio UI** · `app/app.py` built + smoke-tested with a fake model (`DEMO_FAKE_MODEL=1`). `app/build_space.py` assembles `app/dist/` (6 Spider dev DBs, example questions, pinned requirements, Space README with Spider credit); `--push` uploads to the **public** Space `sakethwithanH/rl-sql-agent`.
 - [ ] **8.3 Deploy Space** · free CPU.

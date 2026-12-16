@@ -1,19 +1,19 @@
-# Next session (updated 2026-12-14)
+# Next session (updated 2026-12-15)
 
 ## Where we stopped
-- eval_300: untrained 54.7% · SFT 56.7% · GRPO-long **64.7%** · control A (more SFT, same 1,061 questions) 63.3% · control B (SFT on all 8,656) **68.3%**.
-- Finding: on the same questions GRPO ≈ SFT (p = 0.65); more data (B) is ahead of our GRPO (p = 0.21, not significant on 300).
-- `03c_grpo_on_sftall.ipynb` built, **not run**: GRPO on top of B → the real "does RL add value?" test, plus a dev-1,034 exam.
-- Export notebook `05_export_gguf.ipynb` built, not run (publishes the GGUF **publicly**). It loads the old GRPO adapter: point it at the best model before running.
-- A.3 labelling page: `data/label/audit_label.html` → save download as `data/label/audit_labels.json`.
+- Results final: SFT-all 69.3% -> SFT-all + GRPO 71.3% on dev-1,032 (p = 0.010). Best eval_300: 69.7%.
+- Export done: public `sakethwithanH/rl-sql-qwen3-1.7b-GGUF` (Q4_K_M 1.11 GB, Q8_0 1.83 GB). CPU eval_300 67.7%, 3.9 s/q. Model card row corrected 2026-12-15.
+- Demo (`src/sqlagent/agent.py`, `app/app.py`) tested locally with the real GGUF: 3/3 correct, 1.2-2.0 s. **Not online.**
+- `report/rl-sql-report.tex` (compile on Overleaf) + `.knowledge/WALKTHROUGH.md` written. **Local only, NOT committed** (repo is public; user wants to understand everything first).
 
-## Do next, in order
-1. ~~Run `03c`~~ done: SFT-all + GRPO = **71.3%** on dev-1,032 (p = 0.010 vs SFT-all). Best model.
-2. **Run export** `05_export_gguf.ipynb` (already points at `rl-sql-qwen3-1.7b-sftall-grpo`; publishes **publicly**).
-3. **Stage 8 demo:** agent + UI are built (`src/sqlagent/agent.py`, `app/app.py`). After export: test locally with the real GGUF, then `uv run python app/build_space.py --push` (public Space; ask the user first).
-4. Stage A: labels (A.3) → A.4 precision + publish → A.5 cleaned-vs-full ablation.
-5. Dev-1,034 exam for the remaining models (untrained, SFT, GRPO-long, A) for the final table; optional sealed test once.
-6. Posts #2–#4 (the SFT-vs-RL comparison is the strongest post), README.
+## User's rule: nothing more goes public until the user understands every step.
+Lessons (one step per message, real project examples, optional quick check):
+- Done: 0 language model, 1 tokenization, 2 chat template (+ side notes: instruct vs base model; we used post-trained `Qwen/Qwen3-1.7B`, not `-Base`).
+- **Next: Step 3 Generation** (greedy vs sampling, temperature, max_new_tokens, stop token).
+- Then: 4 data prep, 5 marking/reward, 6 baseline, 7 training basics (loss, gradient, lr, batch, grad accum, step, epoch, warmup), 8 LoRA/QLoRA, 9 SFT, 10 RL/GRPO, 11 our GRPO runs, 12 controls + statistics, 13 export, 14 demo agent, 15 the report.
 
-## GPU used this week (approx.)
-~8 h before 2026-12-14 + 02b ~1.7 h → **~10 h of ~30 h**.
+## After the lessons (user decides)
+1. Commit + push report and walkthrough; compile PDF on Overleaf.
+2. Put the demo Space online (`uv run python app/build_space.py --push`, public).
+3. Audit A.2b–A.5: **skipped by the user (2026-12-15)** → future work in report/walkthrough. Public model card still says "a hand audit is in progress" → update if the user approves.
+4. Posts, README.
