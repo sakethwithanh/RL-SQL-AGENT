@@ -97,6 +97,31 @@ def ask(db_id: str, question: str):
     yield steps_md(state["steps"]), state["sql"], {"headers": state["columns"], "data": rows}
 
 
+def meta() -> dict:
+    """For external front ends: databases, their tables, example questions, model name."""
+    return {"model": MODEL_NAME, "max_turns": MAX_TURNS,
+            "databases": [{"id": d, "tables": list_tables(db_path(d)), "examples": EXAMPLES.get(d, [])} for d in DATABASES]}
+
+
+def ask_json(db_id: str, question: str) -> dict:
+    """For external front ends: run the agent to the end, return plain JSON (no streaming)."""
+    question = (question or "").strip()
+    if db_id not in DATABASES:
+        return {"ok": False, "error": f"unknown database {db_id!r}", "steps": []}
+    if not question:
+        return {"ok": False, "error": "empty question", "steps": []}
+    if len(question) > 500:
+        return {"ok": False, "error": "question longer than 500 characters", "steps": []}
+    t0 = time.monotonic()
+    agent = build_agent(GENERATE, db_path(db_id), max_turns=MAX_TURNS)
+    state = agent.invoke(initial_state(db_path(db_id), question), config={"recursion_limit": 4 * MAX_TURNS + 4})
+    rows = [[None if v is None else (v if isinstance(v, (int, float)) else str(v)) for v in r] for r in state.get("rows", [])[:200]]
+    return {"ok": not state.get("error"), "error": state.get("error"), "sql": state.get("sql"),
+            "columns": state.get("columns", []), "rows": rows, "n_rows": len(state.get("rows", [])),
+            "truncated": bool(state.get("truncated")), "turns": state.get("turn", 0), "steps": state.get("steps", []),
+            "seconds": round(time.monotonic() - t0, 2)}
+
+
 with gr.Blocks(title="RL-SQL: text-to-SQL agent") as demo:
     gr.Markdown(
         "# RL-SQL · ask a database in plain English\n"
@@ -117,8 +142,15 @@ with gr.Blocks(title="RL-SQL: text-to-SQL agent") as demo:
 
     db.change(on_db_change, db, [schema, example, question])
     example.change(lambda q: q or gr.update(), example, question)
-    go.click(ask, [db, question], [steps, sql, table])
-    question.submit(ask, [db, question], [steps, sql, table])
+    go.click(ask, [db, question], [steps, sql, table], api_name="ask")
+    question.submit(ask, [db, question], [steps, sql, table], api_name="ask_submit")
+
+    # JSON endpoints for the separate web front end (hidden from this page)
+    api_out = gr.JSON(visible=False)
+    api_meta_btn = gr.Button(visible=False)
+    api_ask_btn = gr.Button(visible=False)
+    api_meta_btn.click(meta, None, api_out, api_name="meta")
+    api_ask_btn.click(ask_json, [db, question], api_out, api_name="ask_json")
 
 if __name__ == "__main__":
     demo.queue(default_concurrency_limit=1).launch()
